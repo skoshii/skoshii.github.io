@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Inspection Checklist — [Your Name]</title>
+<meta name="description" content="A daily site inspection checklist with progress tracking, fail notes and a printable summary. Built with vanilla HTML, CSS and JavaScript.">
+<style>
+:root{
+  --ink:#0b1220;--ink-2:#162034;--slate:#5b6b83;--line:#e3e8ef;--bg-soft:#f6f8fb;
+  --accent:#f59e0b;--accent-ink:#7c2d12;--radius:14px;
+  --pass:#047857;--pass-bg:#ecfdf5;--pass-line:#a7f3d0;
+  --fail:#b91c1c;--fail-bg:#fef2f2;--fail-line:#fecaca;
+  --na:#475569;--na-bg:#f1f5f9;--na-line:#cbd5e1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg-soft);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+
+/* ---------- TOP BAR ---------- */
+.topbar{
+  background:var(--ink);color:#fff;padding:16px 0;position:sticky;top:0;z-index:40;
+  box-shadow:0 2px 14px rgba(11,18,32,.16);
+}
+.topbar .wrap{
+  max-width:1240px;margin:0 auto;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.topbar h1{font-size:1.02rem;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.topbar h1::before{
+  content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px rgba(245,158,11,.25);flex:none;
+}
+.back{font-size:.84rem;color:#a9b6ca;font-weight:600;transition:color .2s}
+.back:hover{color:#fff}
+
+/* ---------- STICKY PROGRESS ---------- */
+.progress-bar{
+  background:#fff;border-bottom:1px solid var(--line);
+  padding:14px 0;position:sticky;top:56px;z-index:30;
+}
+.progress-bar .wrap{
+  max-width:1240px;margin:0 auto;padding:0 22px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+}
+.track{flex:1;min-width:180px;height:9px;background:var(--line);border-radius:999px;overflow:hidden}
+.fill{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#f59e0b,#f97316);
+  transition:width .35s cubic-bezier(.2,.9,.3,1);
+}
+.fill.done{background:linear-gradient(90deg,#059669,#10b981)}
+.progress-text{font-size:.84rem;font-weight:700;white-space:nowrap}
+.progress-text .count{color:var(--accent-ink)}
+.progress-text.complete .count{color:var(--pass)}
+.mini-stats{display:flex;gap:14px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.mini-stats span{display:flex;align-items:center;gap:5px}
+.mini-stats i{width:8px;height:8px;border-radius:50%;display:inline-block;font-style:normal}
+.dot-pass{background:var(--pass)}
+.dot-fail{background:var(--fail)}
+.dot-na{background:var(--na)}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1240px;margin:0 auto;padding:28px 22px 80px}
+.panel{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px;margin-bottom:22px;
+}
+.panel h2{font-size:1.1rem;margin-bottom:5px;letter-spacing:-.02em}
+.panel > p.sub{font-size:.86rem;color:var(--slate);margin-bottom:22px}
+
+/* ---------- FIELDS ---------- */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.field{margin-bottom:0}
+.field label{display:block;font-size:.81rem;font-weight:700;margin-bottom:6px}
+.field label .req{color:#dc2626;margin-left:2px}
+.field input,.field select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+  font-family:inherit;font-size:.9rem;color:var(--ink);background:#fff;
+  transition:border-color .15s,box-shadow .15s;
+}
+.field input:focus,.field select:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.16);
+}
+.field.invalid input{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+.field .err{font-size:.77rem;color:#dc2626;font-weight:600;margin-top:5px;display:none}
+.field.invalid .err{display:block}
+
+/* ---------- CATEGORY ---------- */
+.category{
+  margin-bottom:20px;border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;background:#fff;
+}
+.cat-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:16px 22px;background:var(--ink-2);color:#fff;
+}
+.cat-head h3{font-size:.95rem;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.cat-head h3 .icon{
+  width:24px;height:24px;border-radius:7px;background:rgba(245,158,11,.2);
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;flex:none;
+  font-weight:800;
+}
+.cat-progress{font-size:.75rem;font-weight:700;color:#a9b6ca;letter-spacing:.04em;white-space:nowrap}
+.cat-progress.done{color:#6ee7b7}
+
+/* ---------- ITEM ---------- */
+.item{padding:18px 22px;border-bottom:1px solid var(--line);transition:background .18s}
+.item:last-child{border-bottom:0}
+.item:hover{background:#fbfcfe}
+.item.fail{background:var(--fail-bg)}
+.item.fail:hover{background:#fef5f5}
+.item.invalid{background:#fff7ed;box-shadow:inset 3px 0 0 #f97316}
+.item.fail.invalid{background:#fff7ed}
+
+.item-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.item-text{flex:1;min-width:220px;font-size:.94rem;font-weight:600;padding-top:3px}
+.item-text .num{
+  font-size:.74rem;font-weight:800;color:var(--slate);letter-spacing:.06em;
+  display:block;margin-bottom:2px;
+}
+
+/* segmented control */
+.options{display:flex;gap:7px;flex:none}
+.options label{
+  position:relative;cursor:pointer;border:1.5px solid var(--line);
+  border-radius:9px;padding:7px 14px;font-size:.8rem;font-weight:700;
+  transition:all .15s;background:#fff;color:var(--slate);user-select:none;
+  min-width:62px;text-align:center;
+}
+.options label:hover{border-color:#c3ccd9}
+.options input{position:absolute;opacity:0;pointer-events:none}
+.options label:has(input:checked){color:#fff;border-color:transparent}
+.options label:has(input[value="pass"]:checked){background:var(--pass)}
+.options label:has(input[value="fail"]:checked){background:var(--fail)}
+.options label:has(input[value="na"]:checked){background:var(--na)}
+
+/* note area */
+.note-wrap{max-height:0;overflow:hidden;transition:max-height .28s ease,margin .28s ease}
+.note-wrap.open{max-height:260px;margin-top:13px}
+.note-wrap label{display:block;font-size:.77rem;font-weight:700;margin-bottom:6px;color:var(--fail)}
+.note-wrap textarea{
+  width:100%;min-height:74px;padding:10px 12px;border:1px solid var(--fail-line);
+  border-radius:9px;font-family:inherit;font-size:.88rem;resize:vertical;
+  background:#fff;color:var(--ink);line-height:1.55;
+}
+.note-wrap textarea:focus{
+  outline:none;border-color:var(--fail);box-shadow:0 0 0 3px rgba(185,28,28,.1);
+}
+.note-wrap .note-err{font-size:.77rem;color:#dc2626;font-weight:600;margin-top:5px;display:none}
+.item.invalid .note-err{display:block}
+.note-print{display:none}
+
+/* ---------- ACTIONS ---------- */
+.actions{
+  display:flex;gap:11px;flex-wrap:wrap;align-items:center;
+  padding-top:22px;border-top:1px solid var(--line);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 19px;border-radius:10px;font-weight:700;font-size:.87rem;
+  border:1px solid transparent;cursor:pointer;font-family:inherit;
+  transition:transform .14s,background .15s,border-color .15s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-outline{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-outline:hover{border-color:#c3ccd9;background:var(--bg-soft)}
+.actions .spacer{flex:1}
+.hint-inline{font-size:.8rem;color:var(--slate)}
+
+/* ---------- SUMMARY ---------- */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sum-card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+.sum-card .k{
+  font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--slate);margin-bottom:5px;
+}
+.sum-card .v{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.sum-card.pass .v{color:var(--pass)}
+.sum-card.fail .v{color:var(--fail)}
+.sum-card.na .v{color:var(--na)}
+
+.fail-list{list-style:none;display:grid;gap:10px;margin-top:6px}
+.fail-list li{
+  border:1px solid var(--fail-line);background:var(--fail-bg);
+  border-radius:10px;padding:12px 15px;
+}
+.fail-list .fl-head{font-size:.87rem;font-weight:700;display:flex;gap:9px;align-items:baseline}
+.fail-list .fl-head .cat{
+  font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--fail);background:#fff;border:1px solid var(--fail-line);
+  border-radius:5px;padding:2px 7px;flex:none;
+}
+.fail-list .fl-note{font-size:.83rem;color:#7f1d1d;margin-top:6px}
+.empty-note{
+  font-size:.87rem;color:var(--pass);font-weight:600;display:flex;align-items:center;gap:8px;
+}
+.empty-note::before{
+  content:"✓";width:20px;height:20px;border-radius:50%;background:var(--pass-bg);
+  color:var(--pass);display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:800;flex:none;
+}
+
+/* ---------- PRINT-ONLY HEADER ---------- */
+.print-header{display:none}
+.print-footer{display:none}
+
+/* ---------- TOAST ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,130%);
+  background:var(--ink);color:#fff;padding:13px 22px;border-radius:11px;
+  font-size:.87rem;font-weight:600;z-index:100;box-shadow:0 12px 32px rgba(11,18,32,.32);
+  transition:transform .32s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;
+  display:flex;align-items:center;gap:9px;max-width:90vw;
+}
+.toast.show{transform:translate(-50%,0)}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:900px){
+  .grid-3{grid-template-columns:1fr 1fr}
+  .summary-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .progress-bar{top:52px}
+  .item-top{flex-direction:column;gap:12px}
+  .options{width:100%}
+  .options label{flex:1}
+  .panel{padding:20px}
+  .item{padding:16px 18px}
+  .cat-head{padding:14px 18px}
+  .actions .spacer{display:none}
+  .actions .btn{width:100%}
+  .hint-inline{width:100%;text-align:center}
+}
+@media(max-width:400px){
+  .summary-grid{grid-template-columns:1fr}
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html,body{background:#fff !important}
+  .no-print{display:none !important}
+  .topbar,.progress-bar,.actions,.toast{display:none !important}
+  main{padding:0;margin:0;max-width:none}
+  .panel{border:0;padding:0;margin:0 0 14px;border-radius:0}
+
+  /* header */
+  .print-header{display:block;border-bottom:2.5px solid #0b1220;padding-bottom:12px;margin-bottom:16px}
+  .ph-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .ph-company{font-size:13pt;font-weight:800;letter-spacing:-.02em}
+  .ph-sub{font-size:9pt;color:#5b6b83;margin-top:2px}
+  .ph-ref{
+    text-align:right;font-size:8.5pt;color:#5b6b83;line-height:1.6;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .ph-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+    background:#cbd5e1;border:1px solid #cbd5e1;border-radius:5px;
+    overflow:hidden;margin-top:12px;
+  }
+  .ph-grid > div{background:#fff;padding:7px 11px;display:flex;gap:8px;align-items:baseline}
+  .ph-grid > div:last-child{grid-column:span 2}
+  .ph-grid .k{
+    font-size:7.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    color:#5b6b83;flex:none;min-width:70px;
+  }
+  .ph-grid .v{font-size:9.5pt;font-weight:600;word-break:break-word}
+
+  /* checklist */
+  .category{border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;margin-bottom:10px}
+  .cat-head{
+    background:#0b1220 !important;color:#fff !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    padding:8px 12px;
+  }
+  .cat-head h3{font-size:10pt}
+  .cat-head h3 .icon{background:rgba(245,158,11,.3) !important}
+  .cat-progress{font-size:8pt;color:#cbd5e1 !important}
+  .cat-progress.done{color:#cbd5e1 !important}
+
+  .item{
+    padding:7px 12px;background:#fff !important;page-break-inside:avoid;
+    box-shadow:none !important;
+  }
+  .item.fail,.item.invalid,.item.fail.invalid{background:#fff !important}
+  .item-text{font-size:9.5pt;padding-top:0}
+  .item-text .num{font-size:7.5pt;display:inline;margin-right:6px}
+  .item-top{flex-wrap:nowrap;align-items:center;gap:12px}
+
+  .options{gap:5px;flex:none}
+  .options label{
+    border:1px solid #94a3b8 !important;background:#fff !important;color:#334155 !important;
+    padding:3px 9px;font-size:8pt;min-width:0;
+  }
+  .options label:has(input:checked){
+    background:#0b1220 !important;color:#fff !important;border-color:#0b1220 !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+
+  .note-wrap{max-height:none !important}
+  .note-wrap.open{margin-top:6px !important;max-height:none !important}
+  .note-wrap label{display:none}
+  .note-wrap textarea{display:none !important}
+  .note-wrap .note-err{display:none !important}
+  .note-print{
+    display:block;font-size:8.5pt;line-height:1.5;padding:6px 9px;
+    border:1px solid #cbd5e1;border-left:3px solid #b91c1c;border-radius:0 4px 4px 0;
+    background:#fef2f2 !important;white-space:pre-wrap;word-break:break-word;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .note-print:empty{display:none}
+
+  /* summary */
+  .summary-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+  .sum-card{padding:10px 12px;border:1px solid #cbd5e1}
+  .sum-card .v{font-size:14pt}
+  .sum-card .k{font-size:7pt}
+  .fail-list li{page-break-inside:avoid;background:#fff !important}
+  .fail-list .fl-note{color:#7f1d1d !important}
+
+  /* footer */
+  .print-footer{
+    display:grid;grid-template-columns:1fr 1fr;gap:32px;
+    margin-top:24px;padding-top:16px;border-top:1px solid #cbd5e1;
+    page-break-inside:avoid;
+  }
+  .pf-sig .line{border-bottom:1px solid #475569;height:38px;margin-bottom:5px}
+  .pf-sig .cap{font-size:8.5pt;color:#5b6b83}
+  .pf-sig .cap strong{color:#0b1220;font-weight:700}
+  .print-note{
+    margin-top:14px;font-size:7.5pt;color:#64748b;line-height:1.5;
+    border-top:1px solid #e2e8f0;padding-top:8px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="wrap">
+    <h1>Daily Site Inspection Checklist</h1>
+    <a href="../projects.html" class="back">← Back to portfolio</a>
+  </div>
+</div>
+
+<div class="progress-bar no-print">
+  <div class="wrap">
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">
+      <span class="count">0</span> / 0 completed
+    </div>
+    <div class="mini-stats">
+      <span><i class="dot-pass"></i><span id="miniPass">0</span> pass</span>
+      <span><i class="dot-fail"></i><span id="miniFail">0</span> fail</span>
+      <span><i class="dot-na"></i><span id="miniNa">0</span> N/A</span>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ============ PRINT-ONLY HEADER ============ -->
+  <div class="print-header" id="printHeader">
+    <div class="ph-top">
+      <div>
+        <div class="ph-company" id="phCompany">Daily Site Inspection Record</div>
+        <div class="ph-sub">Safety Inspection Checklist</div>
+      </div>
+      <div class="ph-ref">
+        <div>Form: SIR-01</div>
+        <div id="phPrintedOn">—</div>
+      </div>
+    </div>
+    <div class="ph-grid">
+      <div><span class="k">Inspected by</span><span class="v" id="phInspector">—</span></div>
+      <div><span class="k">Area</span><span class="v" id="phArea">—</span></div>
+      <div><span class="k">Date</span><span class="v" id="phDate">—</span></div>
+      <div><span class="k">Shift</span><span class="v" id="phShift">—</span></div>
+      <div><span class="k">Weather</span><span class="v" id="phWeather">—</span></div>
+    </div>
+  </div>
+
+  <!-- ============ HEADER DETAILS (screen only) ============ -->
+  <section class="panel no-print">
+    <h2>Inspection details</h2>
+    <p class="sub">Fill this in before you start — it appears on the printed summary.</p>
+
+    <div class="grid-3" style="margin-bottom:18px">
+      <div class="field" data-field="inspector">
+        <label for="inspector">Inspected by <span class="req">*</span></label>
+        <input type="text" id="inspector" placeholder="Your name" autocomplete="name">
+        <p class="err">Please enter the inspector's name.</p>
+      </div>
+      <div class="field" data-field="area">
+        <label for="area">Area / location <span class="req">*</span></label>
+        <input type="text" id="area" placeholder="e.g. Block B, Level 3">
+        <p class="err">Please enter the area inspected.</p>
+      </div>
+      <div class="field" data-field="inspectionDate">
+        <label for="inspectionDate">Date <span class="req">*</span></label>
+        <input type="date" id="inspectionDate">
+        <p class="err">Please select a date.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="shift">Shift <span style="font-weight:400;color:var(--slate)">(optional)</span></label>
+        <select id="shift">
+          <option value="">Select…</option>
+          <option>Morning</option>
+          <option>Afternoon</option>
+          <option>Night</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="weather">Weather <span style="font-weight:400;color:var(--slate)">(optional)</span></label>
+        <select id="weather">
+          <option value="">Select…</option>
+          <option>Clear</option>
+          <option>Overcast</option>
+          <option>Rain</option>
+          <option>Heavy Rain</option>
+          <option>Windy</option>
+          <option>Hot</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHECKLIST (rendered by JS) ============ -->
+  <section id="checklistRoot"></section>
+
+  <!-- ============ ACTIONS ============ -->
+  <section class="panel no-print">
+    <div class="actions">
+      <button class="btn btn-dark" id="printBtn">Print / Save as PDF</button>
+      <button class="btn btn-outline" id="resetBtn">Reset checklist</button>
+      <div class="spacer"></div>
+      <span class="hint-inline" id="actionHint">Answer every item to complete the inspection.</span>
+    </div>
+  </section>
+
+  <!-- ============ SUMMARY ============ -->
+  <section class="panel" id="summaryPanel">
+    <h2>Inspection summary</h2>
+    <p class="sub" id="summarySub" style="margin-bottom:18px">Nothing answered yet.</p>
+
+    <div class="summary-grid" style="margin-bottom:24px">
+      <div class="sum-card"><p class="k">Total items</p><p class="v" id="sumTotal">0</p></div>
+      <div class="sum-card pass"><p class="k">Pass</p><p class="v" id="sumPass">0</p></div>
+      <div class="sum-card fail"><p class="k">Fail</p><p class="v" id="sumFail">0</p></div>
+      <div class="sum-card na"><p class="k">N/A</p><p class="v" id="sumNa">0</p></div>
+    </div>
+
+    <h3 style="font-size:.82rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--slate);margin-bottom:12px">
+      Items requiring action
+    </h3>
+    <div id="failContainer">
+      <p class="empty-note">No failed items yet.</p>
+    </div>
+  </section>
+
+  <!-- ============ PRINT-ONLY FOOTER ============ -->
+  <div class="print-footer" id="printFooter">
+    <div class="pf-sig">
+      <div class="line"></div>
+      <div class="cap"><strong>Inspected by</strong> — Signature &amp; date</div>
+    </div>
+    <div class="pf-sig">
+      <div class="line"></div>
+      <div class="cap"><strong>Reviewed by</strong> — Safety officer / manager</div>
+    </div>
+  </div>
+  <p class="print-note" id="printNote">
+    Retain this record as required by your site's safety management plan.
+    Failed items must be closed out and verified before the next inspection cycle.
+  </p>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DAILY SITE INSPECTION CHECKLIST
+   Data → rendered UI → persisted state → printable record
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. CHECKLIST DATA
+   Edit this array to change the checklist. Categories, item
+   numbering, progress totals and the summary all derive from it.
+   ------------------------------------------------------------ */
+const CHECKLIST = [
+  {
+    id: 'ppe',
+    title: 'Personal Protective Equipment',
+    icon: '1',
+    items: [
+      { id: 'ppe-1', text: 'All workers wearing correct PPE for their task' },
+      { id: 'ppe-2', text: 'Helmets in good condition, chin straps used' },
+      { id: 'ppe-3', text: 'Safety boots worn, no damaged soles' },
+      { id: 'ppe-4', text: 'Eye and face protection available where required' },
+      { id: 'ppe-5', text: 'Hearing protection used in high-noise areas' }
+    ]
+  },
+  {
+    id: 'housekeeping',
+    title: 'Housekeeping & Access',
+    icon: '2',
+    items: [
+      { id: 'hk-1', text: 'Walkways and access routes clear of obstructions' },
+      { id: 'hk-2', text: 'Materials stored safely, nothing stacked unsafely' },
+      { id: 'hk-3', text: 'Waste disposed of in designated bins' },
+      { id: 'hk-4', text: 'Spills cleaned up or barricaded' },
+      { id: 'hk-5', text: 'Adequate lighting in work and access areas' }
+    ]
+  },
+  {
+    id: 'height',
+    title: 'Working at Height',
+    icon: '3',
+    items: [
+      { id: 'ht-1', text: 'Scaffolding tagged and inspected within validity' },
+      { id: 'ht-2', text: 'Guardrails and toe boards in place on all open edges' },
+      { id: 'ht-3', text: 'Ladders secured, correct angle, not damaged' },
+      { id: 'ht-4', text: 'Fall protection harness inspected and worn where required' },
+      { id: 'ht-5', text: 'Exclusion zones below overhead work maintained' }
+    ]
+  },
+  {
+    id: 'electrical',
+    title: 'Electrical & Equipment',
+    icon: '4',
+    items: [
+      { id: 'el-1', text: 'No damaged cables, plugs or extension leads in use' },
+      { id: 'el-2', text: 'Distribution boards closed, labelled and accessible' },
+      { id: 'el-3', text: 'Power tools inspected, guards fitted and functional' },
+      { id: 'el-4', text: 'Lockout/tagout applied where required' },
+      { id: 'el-5', text: 'Equipment operators hold valid certification' }
+    ]
+  },
+  {
+    id: 'fire',
+    title: 'Fire & Emergency',
+    icon: '5',
+    items: [
+      { id: 'fr-1', text: 'Fire extinguishers accessible, sealed and in date' },
+      { id: 'fr-2', text: 'Emergency exits and escape routes unobstructed' },
+      { id: 'fr-3', text: 'Hot work permit in place where applicable' },
+      { id: 'fr-4', text: 'First aid facilities stocked and accessible' },
+      { id: 'fr-5', text: 'Emergency contact numbers displayed and current' }
+    ]
+  },
+  {
+    id: 'environmental',
+    title: 'Environmental & Site Conditions',
+    icon: '6',
+    items: [
+      { id: 'en-1', text: 'Chemical containers labelled and stored correctly' },
+      { id: 'en-2', text: 'Spill kits available and stocked' },
+      { id: 'en-3', text: 'Dust and fume controls in place where required' },
+      { id: 'en-4', text: 'Waste segregation followed (general / scheduled)' },
+      { id: 'en-5', text: 'No signs of water pooling or ground instability' }
+    ]
+  }
+];
+
+/* ------------------------------------------------------------
+   2. STATE
+   answers[itemId] = { value: 'pass'|'fail'|'na', note: '' }
+   ------------------------------------------------------------ */
+const STORAGE_KEY = 'inspection_checklist_v1';
+
+let answers = {};
+let meta = {
+  inspector: '',
+  area: '',
+  inspectionDate: '',
+  shift: '',
+  weather: ''
+};
+
+const allItems = CHECKLIST.flatMap(cat =>
+  cat.items.map(item => ({ ...item, categoryId: cat.id, categoryTitle: cat.title }))
+);
+const TOTAL_ITEMS = allItems.length;
+
+/* ------------------------------------------------------------
+   3. HELPERS
+   ------------------------------------------------------------ */
+const $ = sel => document.querySelector(sel);
+
+function esc(str){
+  return String(str ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function todayLocal(){
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function formatDate(value){
+  if (!value) return '—';
+  const d = new Date(value + 'T00:00:00');
+  if (isNaN(d)) return value;
+  return d.toLocaleDateString('en-GB', {
+    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+  });
+}
+
+let toastTimer;
+function showToast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* ------------------------------------------------------------
+   4. RENDER
+   ------------------------------------------------------------ */
+function renderChecklist(){
+  const root = $('#checklistRoot');
+  root.innerHTML = CHECKLIST.map(category => `
+    <section class="category" data-category="${category.id}">
+      <div class="cat-head">
+        <h3><span class="icon">${esc(category.icon)}</span>${esc(category.title)}</h3>
+        <span class="cat-progress" data-cat-progress="${category.id}">
+          0 / ${category.items.length}
+        </span>
+      </div>
+      ${category.items.map(item => renderItem(item, category)).join('')}
+    </section>
+  `).join('');
+}
+
+function renderItem(item, category){
+  const state = answers[item.id] || {};
+  const isFail = state.value === 'fail';
+  const itemNo = item.id.split('-').pop();
+
+  return `
+    <div class="item ${isFail ? 'fail' : ''} ${state.value ? 'answered' : ''}"
+         data-item="${item.id}">
+
+      <div class="item-top">
+        <div class="item-text">
+          <span class="num">${esc(category.icon)}.${esc(itemNo)}</span>
+          ${esc(item.text)}
+        </div>
+
+        <div class="options">
+          <label>
+            <input type="radio" name="${item.id}" value="pass"
+              ${state.value === 'pass' ? 'checked' : ''}>
+            Pass
+          </label>
+          <label>
+            <input type="radio" name="${item.id}" value="fail"
+              ${state.value === 'fail' ? 'checked' : ''}>
+            Fail
+          </label>
+          <label>
+            <input type="radio" name="${item.id}" value="na"
+              ${state.value === 'na' ? 'checked' : ''}>
+            N/A
+          </label>
+        </div>
+      </div>
+
+      <div class="note-wrap ${isFail ? 'open' : ''}">
+        <label for="note-${item.id}">Describe the issue and action required</label>
+        <textarea id="note-${item.id}" data-note="${item.id}"
+          placeholder="What exactly is wrong, and what needs to happen?">${esc(state.note || '')}</textarea>
+        <p class="note-err">A note is required when an item fails.</p>
+        <div class="note-print" data-note-print="${item.id}">${esc(state.note || '')}</div>
+      </div>
+
+    </div>
+  `;
+}
+
+/* ------------------------------------------------------------
+   5. EVENTS
+   One listener on the container, not one per item.
+   ------------------------------------------------------------ */
+$('#checklistRoot').addEventListener('change', e => {
+  const radio = e.target.closest('input[type="radio"]');
+  if (!radio) return;
+
+  const itemId = radio.name;
+  const value  = radio.value;
+
+  answers[itemId] = answers[itemId] || {};
+  answers[itemId].value = value;
+
+  if (value !== 'fail') answers[itemId].note = '';
+
+  updateItemUI(itemId);
+  updateProgress();
+  updateSummary();
+  saveState();
+});
+
+$('#checklistRoot').addEventListener('input', e => {
+  const textarea = e.target.closest('[data-note]');
+  if (!textarea) return;
+
+  const itemId = textarea.dataset.note;
+  answers[itemId] = answers[itemId] || {};
+  answers[itemId].note = textarea.value;
+
+  const itemEl = document.querySelector(`[data-item="${itemId}"]`);
+  if (itemEl){
+    if (textarea.value.trim()) itemEl.classList.remove('invalid');
+    const printEl = itemEl.querySelector(`[data-note-print="${itemId}"]`);
+    if (printEl) printEl.textContent = textarea.value;
+  }
+
+  updateSummary();
+  saveState();
+});
+
+function updateItemUI(itemId){
+  const itemEl = document.querySelector(`[data-item="${itemId}"]`);
+  if (!itemEl) return;
+
+  const state  = answers[itemId] || {};
+  const isFail = state.value === 'fail';
+
+  itemEl.classList.toggle('fail', isFail);
+  itemEl.classList.toggle('answered', !!state.value);
+
+  const noteWrap = itemEl.querySelector('.note-wrap');
+  if (noteWrap) noteWrap.classList.toggle('open', isFail);
+
+  if (!isFail){
+    itemEl.classList.remove('invalid');
+    const ta = itemEl.querySelector('textarea');
+    if (ta) ta.value = '';
+    const printEl = itemEl.querySelector('[data-note-print]');
+    if (printEl) printEl.textContent = '';
+  }
+}
+
+/* ------------------------------------------------------------
+   6. PROGRESS
+   ------------------------------------------------------------ */
+function updateProgress(){
+  let pass = 0, fail = 0, na = 0;
+
+  allItems.forEach(item => {
+    const v = (answers[item.id] || {}).value;
+    if (v === 'pass') pass++;
+    else if (v === 'fail') fail++;
+    else if (v === 'na') na++;
+  });
+
+  const answered = pass + fail + na;
+  const pct = TOTAL_ITEMS ? Math.round((answered / TOTAL_ITEMS) * 100) : 0;
+  const complete = answered === TOTAL_ITEMS;
+
+  const fill = $('#progressFill');
+  fill.style.width = pct + '%';
+  fill.classList.toggle('done', complete);
+
+  const pt = $('#progressText');
+  pt.innerHTML = `<span class="count">${answered}</span> / ${TOTAL_ITEMS} completed`;
+  pt.classList.toggle('complete', complete);
+
+  $('#miniPass').textContent = pass;
+  $('#miniFail').textContent = fail;
+  $('#miniNa').textContent = na;
+
+  updateCategoryProgress();
+  updateActionHint(answered, fail, complete);
+}
+
+function updateCategoryProgress(){
+  CHECKLIST.forEach(cat => {
+    let done = 0;
+    cat.items.forEach(item => {
+      if ((answers[item.id] || {}).value) done++;
+    });
+    const el = document.querySelector(`[data-cat-progress="${cat.id}"]`);
+    if (!el) return;
+    el.textContent = `${done} / ${cat.items.length}`;
+    el.classList.toggle('done', done === cat.items.length);
+  });
+}
+
+function updateActionHint(answered, fail, complete){
+  const hint = $('#actionHint');
+  if (!complete){
+    const remaining = TOTAL_ITEMS - answered;
+    hint.textContent = `${remaining} item${remaining === 1 ? '' : 's'} still unanswered.`;
+  } else if (fail > 0){
+    hint.textContent = `${fail} failed item${fail === 1 ? '' : 's'} — add a note for each before printing.`;
+  } else {
+    hint.textContent = 'Checklist complete. Ready to print.';
+  }
+}
+
+/* ------------------------------------------------------------
+   7. SUMMARY
+   ------------------------------------------------------------ */
+function updateSummary(){
+  let pass = 0, fail = 0, na = 0;
+  const failedItems = [];
+
+  allItems.forEach(item => {
+    const st = answers[item.id] || {};
+    if (st.value === 'pass') pass++;
+    else if (st.value === 'fail'){
+      fail++;
+      failedItems.push({ ...item, note: st.note || '' });
+    }
+    else if (st.value === 'na') na++;
+  });
+
+  const answered = pass + fail + na;
+
+  $('#sumTotal').textContent = TOTAL_ITEMS;
+  $('#sumPass').textContent  = pass;
+  $('#sumFail').textContent  = fail;
+  $('#sumNa').textContent    = na;
+
+  const sub = $('#summarySub');
+  if (!answered){
+    sub.textContent = 'Nothing answered yet.';
+  } else if (answered < TOTAL_ITEMS){
+    sub.textContent = `${answered} of ${TOTAL_ITEMS} items answered.`;
+  } else if (fail === 0){
+    sub.textContent = `All ${TOTAL_ITEMS} items answered — no failures recorded.`;
+  } else {
+    sub.textContent = `All ${TOTAL_ITEMS} items answered — ${fail} failed item${fail === 1 ? '' : 's'} requiring action.`;
+  }
+
+  const container = $('#failContainer');
+  if (!failedItems.length){
+    container.innerHTML = '<p class="empty-note">No failed items yet.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <ul class="fail-list">
+      ${failedItems.map(f => `
+        <li>
+          <div class="fl-head">
+            <span class="cat">${esc(f.categoryTitle)}</span>
+            <span>${esc(f.text)}</span>
+          </div>
+          <div class="fl-note">${f.note.trim() ? esc(f.note) : '<em>No note provided yet.</em>'}</div>
+        </li>
+      `).join('')}
+    </ul>
+  `;
+}
+
+/* ------------------------------------------------------------
+   8. PRINT HEADER SYNC
+   ------------------------------------------------------------ */
+function updatePrintHeader(){
+  $('#phInspector').textContent = meta.inspector || '—';
+  $('#phArea').textContent      = meta.area || '—';
+  $('#phDate').textContent      = meta.inspectionDate ? formatDate(meta.inspectionDate) : '—';
+  $('#phShift').textContent     = meta.shift || '—';
+  $('#phWeather').textContent   = meta.weather || '—';
+  $('#phPrintedOn').textContent = 'Printed ' + new Date().toLocaleString('en-GB', {
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+
+/* ------------------------------------------------------------
+   9. VALIDATION BEFORE PRINT
+   ------------------------------------------------------------ */
+function validateBeforePrint(){
+  // 1. Header fields
+  let headerOk = true;
+  ['inspector','area','inspectionDate'].forEach(name => {
+    const input = document.getElementById(name);
+    const field = document.querySelector(`[data-field="${name}"]`);
+    if (!input || !field) return;
+    const invalid = !input.value.trim();
+    field.classList.toggle('invalid', invalid);
+    if (invalid) headerOk = false;
+  });
+
+  if (!headerOk){
+    const firstBad = document.querySelector('.field.invalid');
+    if (firstBad){
+      firstBad.scrollIntoView({ behavior:'smooth', block:'center' });
+      const inp = firstBad.querySelector('input');
+      if (inp) inp.focus({ preventScroll:true });
+    }
+    showToast('Please complete the inspection details first.');
+    return false;
+  }
+
+  // 2. Failed items must have a note
+  let missingNotes = 0;
+  allItems.forEach(item => {
+    const st = answers[item.id] || {};
+    const el = document.querySelector(`[data-item="${item.id}"]`);
+    if (!el) return;
+
+    if (st.value === 'fail' && !(st.note || '').trim()){
+      el.classList.add('invalid');
+      missingNotes++;
+    } else {
+      el.classList.remove('invalid');
+    }
+  });
+
+  if (missingNotes){
+    showToast(`${missingNotes} failed item${missingNotes === 1 ? '' : 's'} need a note.`);
+    const first = document.querySelector('.item.invalid');
+    if (first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+    return false;
+  }
+
+  // 3. Unanswered items — warn, but allow
+  const unanswered = allItems.filter(i => !(answers[i.id] || {}).value).length;
+  if (unanswered){
+    return confirm(
+      `${unanswered} item${unanswered === 1 ? '' : 's'} still unanswered. Print anyway?`
+    );
+  }
+
+  return true;
+}
+
+/* ------------------------------------------------------------
+   10. ACTIONS
+   ------------------------------------------------------------ */
+$('#printBtn').addEventListener('click', () => {
+  if (validateBeforePrint()){
+    updatePrintHeader();
+    window.print();
+  }
+});
+
+$('#resetBtn').addEventListener('click', () => {
+  if (!confirm('Reset the whole checklist? All answers and notes will be cleared.')) return;
+
+  answers = {};
+  document.querySelectorAll('.field.invalid').forEach(f => f.classList.remove('invalid'));
+  document.querySelectorAll('.item.invalid').forEach(f => f.classList.remove('invalid'));
+  localStorage.removeItem(STORAGE_KEY);
+
+  renderChecklist();
+  updateProgress();
+  updateSummary();
+  updatePrintHeader();
+  showToast('Checklist reset.');
+});
+
+/* ------------------------------------------------------------
+   11. META INPUTS
+   ------------------------------------------------------------ */
+['inspector','area','inspectionDate','shift','weather'].forEach(name => {
+  const el = document.getElementById(name);
+  if (!el) return;
+
+  const sync = () => {
+    meta[name] = el.value;
+    const field = document.querySelector(`[data-field="${name}"]`);
+    if (field && el.value.trim()) field.classList.remove('invalid');
+    updatePrintHeader();
+    saveState();
+  };
+
+  el.addEventListener('input', sync);
+  el.addEventListener('change', sync);
+});
+
+/* ------------------------------------------------------------
+   12. PERSISTENCE
+   ------------------------------------------------------------ */
+function saveState(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, meta }));
+  } catch (err){
+    // Storage full or unavailable — the app still works this session.
+  }
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+
+    const data = JSON.parse(raw);
+
+    if (data.answers && typeof data.answers === 'object'){
+      answers = data.answers;
+    }
+
+    if (data.meta && typeof data.meta === 'object'){
+      meta = { ...meta, ...data.meta };
+      Object.keys(meta).forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.value = meta[k] || '';
+      });
+    }
+  } catch (err){
+    // Corrupted or unavailable — start fresh.
+  }
+}
+
+/* ------------------------------------------------------------
+   13. INIT
+   ------------------------------------------------------------ */
+(function init(){
+  loadState();
+
+  if (!meta.inspectionDate){
+    meta.inspectionDate = todayLocal();
+    const el = document.getElementById('inspectionDate');
+    if (el) el.value = meta.inspectionDate;
+  }
+
+  renderChecklist();
+  updateProgress();
+  updateSummary();
+  updatePrintHeader();
+})();
+</script>
+</body>
+</html>

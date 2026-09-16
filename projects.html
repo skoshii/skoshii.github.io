@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects — GILBERT ANAK TAMIN</title>
+<meta name="description" content="Front-end development projects and safety tool concepts, built with HTML, CSS and JavaScript.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">GILBERT ANAK TAMIN<span>.</span></div>
+    <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html" class="active">Projects</a>
+      <a href="contact.html" class="nav-cta">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding:70px 0 60px">
+  <div class="wrap">
+    <p class="eyebrow">Projects</p>
+    <h1 style="font-size:clamp(1.8rem,4.2vw,2.7rem);max-width:20ch">Things I've built, and things I'm building.</h1>
+    <p style="margin-top:18px">
+      Everything here is hand-coded with HTML, CSS and JavaScript. No frameworks,
+      no page builders. I want to understand what I'm making.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+
+    <div class="callout reveal">
+      <h3>A note on honesty</h3>
+      <p>
+        I'm early in my safety career, so I'm not going to claim these tools run
+        on a live site, they don't. Each project below is labelled for what it
+        actually is: 
+        a practice build, a concept, or digital solutions in development.
+        I'd rather show you honest work than impressive fiction.
+      </p>
+    </div>
+
+    <div class="section-head reveal">
+      <p class="eyebrow">Safety-focused</p>
+      <h2>Built for the industry I'm entering</h2>
+    </div>
+
+    <div class="projects" style="margin-bottom:70px">
+
+      <article class="project reveal">
+  <div class="thumb">Hazard Report Form</div>
+  <div class="body">
+    <span class="badge live">Working Demo</span>
+    <h3>Digital Hazard Report Form</h3>
+    <p>
+      A single-page hazard reporting tool with required-field validation, severity
+      tagging, auto-generated reference numbers, photo capture with client-side
+      compression, and a searchable register. Reports keep on in the browser and
+      export to CSV for reporting purposes.
+    </p>
+    <p class="why"><strong>Why I built it:</strong> paper hazard forms get lost or filed unread. A digital one takes 30 seconds and the data is usable immediately.</p>
+    <div class="stack">
+      <span>HTML</span><span>CSS</span><span>JavaScript</span><span>localStorage</span><span>Canvas API</span>
+    </div>
+    <div class="links">
+      <a href="demos/hazard-report.html">Try the live demo →</a>
+      <a href="https://github.com/skoshii/Safety-Portfolio-Concept/blob/main/SSS%20portfolio%20webstie/demos/hazard-report.html">View code →</a>
+    </div>
+  </div>
+</article>
+
+<article class="project reveal">
+  <div class="thumb">Toolbox Talk Sheet</div>
+  <div class="body">
+    <span class="badge live">Working Demo</span>
+    <h3>Toolbox Talk Sign-In Generator</h3>
+    <p>
+      Enter the session details and crew list, and it renders a print-ready A4
+      attendance record with a live preview. Uses dedicated print stylesheets so
+      the output is a clean document — not a screenshot of a webpage.
+    </p>
+    <p class="why"><strong>Why I built it:</strong> supervisors retype the same sheet every week. This generates it in under a minute.</p>
+    <div class="stack">
+      <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Print CSS</span>
+    </div>
+    <div class="links">
+      <a href="demos/toolbox-talk.html">Try the live demo →</a>
+      <a href="https://github.com/skoshii/Safety-Portfolio-Concept/blob/main/SSS%20portfolio%20webstie/demos/toolbox-talk.html">View code →</a>
+    </div>
+  </div>
+</article>
+
+      <article class="project reveal">
+  <div class="thumb">Daily Inspection Checklist</div>
+  <div class="body">
+    <span class="badge live">Working Demo</span>
+    <h3>Daily Site Inspection Checklist</h3>
+    <p>
+      A full inspection workflow: six categories of checklist items rendered from
+      a data array, Pass / Fail / N/A tracking per item, mandatory notes on any
+      failure, live progress across the whole inspection, and a print-ready A4
+      record with a signature block.
+    </p>
+    <p class="why"><strong>Why I built it:</strong> a checklist that lets you tick "Fail" and carry on is worse than paper — so this one won't let you. It blocks printing until every failure has a note.</p>
+    <div class="stack">
+      <span>HTML</span><span>CSS</span><span>JavaScript</span><span>localStorage</span><span>Print CSS</span>
+    </div>
+    <div class="links">
+      <a href="demos/inspection-checklist.html">Try the live demo →</a>
+      <a href="https://github.com/skoshii/Safety-Portfolio-Concept/blob/main/SSS%20portfolio%20webstie/demos/inspection-checklist.html">View code →</a>
+    </div>
+  </div>
+</article>
+
+      <article class="project reveal">
+  <div class="thumb">Safety Induction Quiz</div>
+  <div class="body">
+    <span class="badge live">Working Demo</span>
+    <h3>Safety Induction Quiz</h3>
+    <p>
+      A randomised induction quiz drawing from a bank of 24 questions. Each attempt
+      excludes everything from the previous one, and answer options are shuffled so
+      the correct choice never sits in the same position. Instant feedback with an
+      explanation after every question, plus a category breakdown on the results page.
+    </p>
+    <p class="why"><strong>Why I built it:</strong> induction is often a video nobody watches. A quiz that changes every time at least proves they were paying attention and the explanations actually teach something.</p>
+    <div class="stack">
+      <span>HTML</span><span>CSS</span><span>JavaScript</span><span>localStorage</span>
+    </div>
+    <div class="links">
+      <a href="demos/safety-quiz.html">Try the live demo →</a>
+      <a href="https://github.com/skoshii/Safety-Portfolio-Concept/blob/main/SSS%20portfolio%20webstie/demos/safety-quiz.html">View code →</a>
+    </div>
+  </div>
+</article>
+
+
+  </div>
+</section>
+
+<section class="contact">
+  <div class="wrap">
+    <p class="eyebrow" style="color:#f59e0b">Next</p>
+    <h2>Want to talk about any of these?</h2>
+    <p>I'm happy to walk through the code, or talk about where I'd take these tools next.</p>
+    <div class="contact-links">
+      <a href="contact.html" class="btn btn-primary">Get in touch →</a>
+      <a href="https://github.com/skoshii" class="btn btn-ghost">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="yr"></span> GILBERT ANAK TAMIN. Built by hand.</div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolbox Talk Sign-In Generator — [Your Name]</title>
+<meta name="description" content="Generate a print-ready A4 toolbox talk attendance sheet, built with HTML, CSS and JavaScript.">
+<style>
+:root{
+  --ink:#0b1220;--slate:#5b6b83;--line:#e3e8ef;--bg-soft:#f6f8fb;
+  --accent:#f59e0b;--accent-ink:#7c2d12;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg-soft);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+
+.topbar{
+  background:var(--ink);color:#fff;padding:18px 0;position:sticky;top:0;z-index:40;
+  box-shadow:0 2px 12px rgba(11,18,32,.14);
+}
+.topbar .inner{
+  max-width:1400px;margin:0 auto;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.topbar h1{font-size:1.05rem;display:flex;align-items:center;gap:10px}
+.topbar h1::before{
+  content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px rgba(245,158,11,.25);
+}
+.back{font-size:.85rem;color:#a9b6ca;font-weight:600;transition:color .2s}
+.back:hover{color:#fff}
+
+.layout{
+  max-width:1400px;margin:0 auto;padding:30px 22px 70px;
+  display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start;
+}
+
+/* ---------- FORM PANEL ---------- */
+.form-panel{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px;position:sticky;top:100px;
+  max-height:calc(100vh - 130px);overflow-y:auto;
+}
+.form-panel h2{font-size:1.08rem;margin-bottom:4px}
+.form-panel > p.sub{font-size:.85rem;color:var(--slate);margin-bottom:22px}
+.section-label{
+  font-size:.7rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--accent-ink);margin:22px 0 12px;padding-bottom:7px;
+  border-bottom:1px solid var(--line);
+}
+.section-label:first-of-type{margin-top:0}
+
+.field{margin-bottom:15px}
+.field label{display:block;font-size:.81rem;font-weight:700;margin-bottom:6px}
+.field input,.field textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+  font-family:inherit;font-size:.88rem;color:var(--ink);background:#fff;
+  transition:border-color .15s,box-shadow .15s;
+}
+.field input:focus,.field textarea:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.16);
+}
+.field textarea{min-height:88px;resize:vertical;line-height:1.55}
+.field .hint{font-size:.75rem;color:var(--slate);margin-top:5px;line-height:1.45}
+
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.actions{display:grid;gap:9px;margin-top:22px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 18px;border-radius:9px;font-weight:700;font-size:.86rem;
+  border:1px solid transparent;cursor:pointer;font-family:inherit;
+  transition:background .15s,border-color .15s,transform .14s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn-primary{background:var(--accent);color:#231400;box-shadow:0 6px 18px rgba(245,158,11,.26)}
+.btn-primary:hover{background:#eab308}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-outline{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-outline:hover{border-color:#c3ccd9;background:var(--bg-soft)}
+
+/* ---------- PREVIEW ---------- */
+.preview-wrap{min-width:0}
+.preview-label{
+  font-size:.7rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--slate);margin-bottom:12px;
+}
+.sheet{
+  background:#fff;width:100%;max-width:210mm;margin:0 auto;
+  padding:14mm 15mm;border-radius:6px;
+  box-shadow:0 10px 40px rgba(11,18,32,.12);
+  color:#111827;font-size:10.5pt;line-height:1.5;
+}
+
+/* --- the printed document --- */
+.doc-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:20px;border-bottom:2.5px solid #0b1220;padding-bottom:12px;margin-bottom:18px;
+}
+.doc-header .company{font-size:12pt;font-weight:800;letter-spacing:-.01em}
+.doc-header .project{font-size:9pt;color:#5b6b83;margin-top:2px}
+.doc-title{text-align:right}
+.doc-title h2{font-size:14pt;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.doc-title .form-no{
+  font-size:8pt;color:#5b6b83;margin-top:4px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+.meta-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border:1px solid #cbd5e1;border-radius:5px;overflow:hidden;margin-bottom:18px;
+}
+.meta-item{
+  padding:8px 12px;border-bottom:1px solid #cbd5e1;
+  display:flex;gap:8px;align-items:baseline;
+}
+.meta-item:nth-last-child(-n+2){border-bottom:0}
+.meta-item:nth-child(odd){border-right:1px solid #cbd5e1}
+.meta-item .k{
+  font-size:8pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:#5b6b83;flex:none;min-width:66px;
+}
+.meta-item .v{font-size:10pt;font-weight:600;word-break:break-word}
+.meta-item .v.empty{color:#94a3b8;font-weight:400;font-style:italic}
+
+.block{margin-bottom:18px}
+.block h3{
+  font-size:8.5pt;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#0b1220;margin-bottom:7px;
+}
+.block .topic-line{
+  font-size:11.5pt;font-weight:700;padding:9px 12px;background:#f1f5f9;
+  border-left:3px solid #f59e0b;border-radius:0 5px 5px 0;
+}
+.block .topic-line.empty{color:#94a3b8;font-weight:400;font-style:italic;background:#f8fafc}
+
+.points{list-style:none;display:grid;gap:5px}
+.points li{
+  position:relative;padding-left:19px;font-size:10pt;color:#1f2937;
+}
+.points li::before{
+  content:"";position:absolute;left:3px;top:.55em;width:6px;height:6px;
+  background:#f59e0b;border-radius:1px;
+}
+.points .placeholder{color:#94a3b8;font-style:italic}
+.points .placeholder::before{background:#cbd5e1}
+
+/* attendance table */
+table.attendance{width:100%;border-collapse:collapse;font-size:9.5pt}
+table.attendance th{
+  background:#0b1220;color:#fff;text-align:left;padding:7px 10px;
+  font-size:7.5pt;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+table.attendance td{
+  border:1px solid #cbd5e1;padding:6px 10px;height:26px;vertical-align:middle;
+}
+table.attendance th{border:1px solid #0b1220}
+table.attendance .col-no{width:38px;text-align:center}
+table.attendance .col-name{width:34%}
+table.attendance .col-company{width:26%}
+table.attendance td.col-no{text-align:center;color:#5b6b83;font-size:9pt}
+table.attendance td.sig{background:#fcfdff}
+
+.doc-footer{
+  margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:32px;
+  padding-top:16px;border-top:1px solid #cbd5e1;
+}
+.sig-block .line{
+  border-bottom:1px solid #475569;height:34px;margin-bottom:5px;
+}
+.sig-block .cap{font-size:8.5pt;color:#5b6b83}
+.sig-block .cap strong{color:#0b1220;font-weight:700}
+
+.doc-note{
+  margin-top:16px;font-size:8pt;color:#64748b;line-height:1.5;
+  border-top:1px solid #e2e8f0;padding-top:10px;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:1080px){
+  .layout{grid-template-columns:1fr;padding-bottom:60px}
+  .form-panel{position:static;max-height:none}
+  .sheet{max-width:100%}
+}
+@media(max-width:560px){
+  .row-2{grid-template-columns:1fr}
+  .sheet{padding:20px 18px;font-size:10pt}
+  .doc-header{flex-direction:column;align-items:flex-start}
+  .doc-title{text-align:left}
+  .meta-grid{grid-template-columns:1fr}
+  .meta-item:nth-child(odd){border-right:0}
+  .meta-item:nth-last-child(-n+2){border-bottom:1px solid #cbd5e1}
+  .meta-item:last-child{border-bottom:0}
+  .doc-footer{grid-template-columns:1fr;gap:22px}
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  @page{ size:A4 portrait; margin:12mm; }
+  html,body{background:#fff !important}
+  .topbar,.form-panel,.preview-label{display:none !important}
+  .layout{display:block;padding:0;margin:0;max-width:none;gap:0}
+  .preview-wrap{min-width:0}
+  .sheet{
+    box-shadow:none;border-radius:0;padding:0;margin:0;
+    width:100%;max-width:none;font-size:10pt;
+  }
+  table.attendance tr{page-break-inside:avoid}
+  .block,.meta-grid{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="inner">
+    <h1>Toolbox Talk Sign-In Generator</h1>
+    <a href="../projects.html" class="back">← Back to portfolio</a>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ================= FORM ================= -->
+  <aside class="form-panel">
+    <h2>Talk details</h2>
+    <p class="sub">Fill this in and the sheet on the right updates live.</p>
+
+    <p class="section-label">Session</p>
+
+    <div class="field">
+      <label for="company">Company / project</label>
+      <input type="text" id="company" placeholder="e.g. ABC Engineering Sdn Bhd">
+    </div>
+
+    <div class="field">
+      <label for="project">Site / location</label>
+      <input type="text" id="project" placeholder="e.g. Warehouse Extension, Pasir Gudang">
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="talkDate">Date</label>
+        <input type="date" id="talkDate">
+      </div>
+      <div class="field">
+        <label for="talkTime">Time</label>
+        <input type="time" id="talkTime">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="presenter">Conducted by</label>
+      <input type="text" id="presenter" placeholder="Supervisor name">
+    </div>
+
+    <div class="field">
+      <label for="topic">Topic</label>
+      <input type="text" id="topic" placeholder="e.g. Working at Height — Fall Protection">
+    </div>
+
+    <p class="section-label">Key points</p>
+
+    <div class="field">
+      <label for="points">One point per line</label>
+      <textarea id="points" placeholder="Inspect harness before every use&#10;100% tie-off above 1.8m&#10;Anchor points must be rated&#10;Report damaged equipment immediately"></textarea>
+      <p class="hint">Each line becomes a bullet on the sheet. Leave blank for empty lines.</p>
+    </div>
+
+    <p class="section-label">Attendance</p>
+
+    <div class="field">
+      <label for="attendees">One person per line</label>
+      <textarea id="attendees" style="min-height:130px"
+        placeholder="Ahmad bin Ismail, Scaffolder&#10;Kumar Raj, Rigger&#10;Tan Wei Ming, Electrician&#10;Siti binti Hassan"></textarea>
+      <p class="hint">Format: <strong>Name, Company or Trade</strong>. The company part is optional — just leave it out if you don't need it.</p>
+    </div>
+
+    <div class="field">
+      <label for="minRows">Blank rows on the sheet</label>
+      <input type="number" id="minRows" min="0" max="30" value="4">
+      <p class="hint">Extra empty rows for walk-ins to sign on the day.</p>
+    </div>
+
+    <div class="field">
+      <label for="formNo">Form reference</label>
+      <input type="text" id="formNo" placeholder="e.g. TBT-2026-001">
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-dark" id="printBtn">Print / Save as PDF</button>
+      <button class="btn btn-outline" id="sampleBtn">Load sample data</button>
+      <button class="btn btn-outline" id="clearBtn">Clear everything</button>
+    </div>
+  </aside>
+
+  <!-- ================= PREVIEW ================= -->
+  <main class="preview-wrap">
+    <p class="preview-label">Live preview — A4</p>
+
+    <div class="sheet" id="sheet">
+
+      <div class="doc-header">
+        <div>
+          <div class="company" id="docCompany">Company / Project Name</div>
+          <div class="project" id="docProject">Site location</div>
+        </div>
+        <div class="doc-title">
+          <h2>Toolbox Talk<br>Attendance Record</h2>
+          <div class="form-no" id="docFormNo">TBT-—</div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><span class="k">Date</span><span class="v" id="docDate">—</span></div>
+        <div class="meta-item"><span class="k">Time</span><span class="v" id="docTime">—</span></div>
+        <div class="meta-item"><span class="k">Location</span><span class="v" id="docLocation">—</span></div>
+        <div class="meta-item"><span class="k">Conducted by</span><span class="v" id="docPresenter">—</span></div>
+      </div>
+
+      <div class="block">
+        <h3>Topic</h3>
+        <div class="topic-line" id="docTopic">Topic not set</div>
+      </div>
+
+      <div class="block">
+        <h3>Key points discussed</h3>
+        <ul class="points" id="docPoints">
+          <li class="placeholder">Key points will appear here as you type.</li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <h3>Attendance</h3>
+        <table class="attendance">
+          <thead>
+            <tr>
+              <th class="col-no">No.</th>
+              <th class="col-name">Name</th>
+              <th class="col-company">Company / Trade</th>
+              <th>Signature</th>
+            </tr>
+          </thead>
+          <tbody id="docAttendees"></tbody>
+        </table>
+      </div>
+
+      <div class="doc-footer">
+        <div class="sig-block">
+          <div class="line"></div>
+          <div class="cap"><strong>Conducted by</strong> — Name, signature &amp; date</div>
+        </div>
+        <div class="sig-block">
+          <div class="line"></div>
+          <div class="cap"><strong>Reviewed by</strong> — Safety officer / manager</div>
+        </div>
+      </div>
+
+      <p class="doc-note">
+        This record confirms the attendees above received a toolbox talk briefing on the
+        topic stated. Retain for a minimum of <strong>[3 years]</strong> or as required by
+        your site's safety management plan.
+      </p>
+
+    </div>
+  </main>
+
+</div>
+
+<script>
+/* ============================================================
+   TOOLBOX TALK SIGN-IN GENERATOR
+   Live-preview form → print-ready A4 sheet
+   ============================================================ */
+
+const STORAGE_KEY = 'toolbox_talk_draft_v1';
+
+const $ = id => document.getElementById(id);
+
+/* ---------- INPUTS ---------- */
+const inputs = {
+  company:   $('company'),
+  project:   $('project'),
+  talkDate:  $('talkDate'),
+  talkTime:  $('talkTime'),
+  presenter: $('presenter'),
+  topic:     $('topic'),
+  points:    $('points'),
+  attendees: $('attendees'),
+  minRows:   $('minRows'),
+  formNo:    $('formNo')
+};
+
+/* ---------- HELPERS ---------- */
+function esc(str){
+  return String(str ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function setText(el, value, placeholder){
+  const v = (value || '').trim();
+  if (v){
+    el.textContent = v;
+    el.classList.remove('empty');
+  } else {
+    el.textContent = placeholder;
+    el.classList.add('empty');
+  }
+}
+
+function formatDate(value){
+  if (!value) return '';
+  const d = new Date(value + 'T00:00:00');
+  if (isNaN(d)) return value;
+  return d.toLocaleDateString('en-GB', {
+    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+  });
+}
+
+function formatTime(value){
+  if (!value) return '';
+  const [h, m] = value.split(':');
+  const d = new Date();
+  d.setHours(parseInt(h, 10), parseInt(m, 10));
+  return d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+// "Ahmad bin Ismail, Scaffolder" -> { name, company }
+function parseAttendee(line){
+  const trimmed = line.trim();
+  if (!trimmed) return null;
+
+  const commaIndex = trimmed.indexOf(',');
+  if (commaIndex === -1) return { name: trimmed, company: '' };
+
+  return {
+    name:    trimmed.slice(0, commaIndex).trim(),
+    company: trimmed.slice(commaIndex + 1).trim()
+  };
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  // Header
+  setText($('docCompany'),  inputs.company.value,   'Company / Project Name');
+  setText($('docProject'),  inputs.project.value,   'Site location');
+  setText($('docFormNo'),   inputs.formNo.value,    'TBT-—');
+
+  // Meta grid
+  setText($('docDate'),      formatDate(inputs.talkDate.value), '—');
+  setText($('docTime'),      formatTime(inputs.talkTime.value), '—');
+  setText($('docLocation'),  inputs.project.value,              '—');
+  setText($('docPresenter'), inputs.presenter.value,            '—');
+
+  // Topic
+  setText($('docTopic'), inputs.topic.value, 'Topic not set');
+
+  // Key points
+  const pointLines = inputs.points.value
+    .split('\n')
+    .map(l => l.trim())
+    .filter(Boolean);
+
+  const pointsEl = $('docPoints');
+  if (pointLines.length){
+    pointsEl.innerHTML = pointLines
+      .map(p => `<li>${esc(p)}</li>`)
+      .join('');
+  } else {
+    pointsEl.innerHTML = '<li class="placeholder">Key points will appear here as you type.</li>';
+  }
+
+  // Attendees
+  const people = inputs.attendees.value
+    .split('\n')
+    .map(parseAttendee)
+    .filter(Boolean);
+
+  const minRows = Math.max(0, Math.min(30, parseInt(inputs.minRows.value, 10) || 0));
+  const blankRows = Math.max(minRows, people.length ? minRows : Math.max(minRows, 8));
+  const totalRows = people.length + Math.max(0, blankRows - people.length);
+  const finalCount = Math.max(people.length, blankRows, 6);
+
+  const tbody = $('docAttendees');
+  let html = '';
+
+  for (let i = 0; i < finalCount; i++){
+    const person = people[i];
+    html += `
+      <tr>
+        <td class="col-no">${i + 1}</td>
+        <td>${person ? esc(person.name) : ''}</td>
+        <td>${person ? esc(person.company) : ''}</td>
+        <td class="sig"></td>
+      </tr>
+    `;
+  }
+  tbody.innerHTML = html;
+}
+
+/* ---------- PERSISTENCE ---------- */
+function saveDraft(){
+  try {
+    const data = {};
+    Object.keys(inputs).forEach(k => data[k] = inputs[k].value);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (err) {
+    /* Storage unavailable — the app still works, it just won't remember. */
+  }
+}
+
+function loadDraft(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    Object.keys(inputs).forEach(k => {
+      if (typeof data[k] === 'string') inputs[k].value = data[k];
+    });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+/* ---------- EVENTS ---------- */
+Object.values(inputs).forEach(input => {
+  input.addEventListener('input', () => {
+    render();
+    saveDraft();
+  });
+  input.addEventListener('change', () => {
+    render();
+    saveDraft();
+  });
+});
+
+$('printBtn').addEventListener('click', () => window.print());
+
+$('clearBtn').addEventListener('click', () => {
+  if (!confirm('Clear all fields?')) return;
+  Object.values(inputs).forEach(i => i.value = '');
+  inputs.minRows.value = 4;
+  setDefaults();
+  localStorage.removeItem(STORAGE_KEY);
+  render();
+});
+
+$('sampleBtn').addEventListener('click', () => {
+  inputs.company.value   = 'Sinar Jaya Engineering Sdn Bhd';
+  inputs.project.value   = 'Warehouse Extension — Pasir Gudang';
+  inputs.presenter.value = 'Ahmad bin Ismail';
+  inputs.topic.value     = 'Working at Height — Fall Protection';
+  inputs.formNo.value    = 'TBT-2026-014';
+  inputs.points.value =
+    'Inspect full-body harness before every use — check stitching, D-rings and buckles\n' +
+    '100% tie-off required when working above 1.8 metres\n' +
+    'Anchor points must be rated and certified — never use scaffolding as an anchor\n' +
+    'Lanyards must be shock-absorbing and within date\n' +
+    'Report any damaged fall protection equipment immediately and remove from service\n' +
+    'Rescue plan must be in place before anyone goes up';
+  inputs.attendees.value =
+    'Ahmad bin Ismail, Scaffolder\n' +
+    'Kumar Raj, Rigger\n' +
+    'Tan Wei Ming, Electrician\n' +
+    'Siti binti Hassan, General Worker\n' +
+    'Muhammad Faiz, Welder';
+  render();
+  saveDraft();
+});
+
+/* ---------- DEFAULTS ---------- */
+function setDefaults(){
+  const today = new Date();
+  const pad = n => String(n).padStart(2, '0');
+
+  if (!inputs.talkDate.value){
+    inputs.talkDate.value = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+  }
+  if (!inputs.talkTime.value){
+    inputs.talkTime.value = `${pad(today.getHours())}:${pad(today.getMinutes())}`;
+  }
+}
+
+/* ---------- INIT ---------- */
+const hadDraft = loadDraft();
+setDefaults();
+render();
+</script>
+</body>
+</html>

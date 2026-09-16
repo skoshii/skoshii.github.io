@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety Induction Quiz — [Your Name]</title>
+<meta name="description" content="A randomised site safety induction quiz with no repeated questions. Built with vanilla HTML, CSS and JavaScript.">
+<style>
+:root{
+  --ink:#0b1220;--ink-2:#162034;--slate:#5b6b83;--line:#e3e8ef;--bg-soft:#f6f8fb;
+  --accent:#f59e0b;--accent-ink:#7c2d12;--radius:14px;
+  --pass:#047857;--pass-bg:#ecfdf5;--pass-line:#a7f3d0;
+  --fail:#b91c1c;--fail-bg:#fef2f2;--fail-line:#fecaca;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg-soft);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+
+/* ---------- TOP BAR ---------- */
+.topbar{background:var(--ink);color:#fff;padding:16px 0;position:sticky;top:0;z-index:40;
+  box-shadow:0 2px 14px rgba(11,18,32,.16)}
+.topbar .wrap{max-width:900px;margin:0 auto;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.topbar h1{font-size:1.02rem;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.topbar h1::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px rgba(245,158,11,.25);flex:none}
+.back{font-size:.84rem;color:#a9b6ca;font-weight:600;transition:color .2s}
+.back:hover{color:#fff}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:900px;margin:0 auto;padding:30px 22px 80px}
+.screen{display:none}
+.screen.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+.panel h2{font-size:1.35rem;letter-spacing:-.02em;margin-bottom:10px}
+.panel .lead{color:var(--slate);font-size:.96rem;margin-bottom:24px}
+
+/* ---------- START ---------- */
+.hero-card{
+  background:var(--ink);color:#fff;border-radius:var(--radius);padding:40px 34px;
+  position:relative;overflow:hidden;margin-bottom:22px;
+}
+.hero-card::before{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,rgba(245,158,11,.09) 0 22px,transparent 22px 60px);
+}
+.hero-card::after{
+  content:"";position:absolute;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,158,11,.2),transparent 68%);
+  top:-160px;right:-120px;
+}
+.hero-card > *{position:relative;z-index:1}
+.hero-card .eyebrow{
+  font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  font-weight:800;color:var(--accent);margin-bottom:12px;
+}
+.hero-card h2{font-size:clamp(1.5rem,3.6vw,2.1rem);margin-bottom:14px;letter-spacing:-.025em}
+.hero-card p{color:#a9b6ca;font-size:1rem;max-width:52ch}
+
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.info-card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+.info-card .k{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--slate);margin-bottom:5px}
+.info-card .v{font-size:1.35rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+
+.how-list{list-style:none;display:grid;gap:11px;margin-bottom:26px}
+.how-list li{position:relative;padding-left:26px;font-size:.92rem;color:#3f4c60}
+.how-list li::before{
+  content:"";position:absolute;left:6px;top:.55em;width:7px;height:7px;
+  background:var(--accent);border-radius:2px;
+}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 24px;border-radius:10px;font-weight:700;font-size:.92rem;
+  border:1px solid transparent;cursor:pointer;font-family:inherit;
+  transition:transform .14s,background .15s,border-color .15s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn-primary{background:var(--accent);color:#231400;box-shadow:0 6px 18px rgba(245,158,11,.28)}
+.btn-primary:hover{background:#eab308}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-outline{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-outline:hover{border-color:#c3ccd9;background:var(--bg-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-row{display:flex;gap:11px;flex-wrap:wrap}
+
+/* ---------- QUIZ ---------- */
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;margin-bottom:12px}
+.q-counter{font-size:.84rem;font-weight:700;color:var(--slate)}
+.q-counter .now{color:var(--accent-ink);font-size:1rem}
+.q-score{font-size:.84rem;font-weight:700;color:var(--slate)}
+.q-score .ok{color:var(--pass)}
+.q-score .no{color:var(--fail)}
+
+.track{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:26px}
+.fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#f97316);
+  transition:width .35s cubic-bezier(.2,.9,.3,1)}
+
+.q-cat{
+  display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--bg-soft);border:1px solid var(--line);
+  border-radius:6px;padding:4px 10px;color:var(--slate);margin-bottom:14px;
+}
+.q-text{font-size:1.16rem;font-weight:700;letter-spacing:-.015em;line-height:1.4;margin-bottom:24px}
+
+.options-list{display:grid;gap:11px;margin-bottom:20px}
+.opt{
+  display:flex;align-items:flex-start;gap:13px;width:100%;text-align:left;
+  border:1.5px solid var(--line);background:#fff;border-radius:12px;
+  padding:15px 17px;cursor:pointer;font-family:inherit;font-size:.94rem;
+  color:var(--ink);line-height:1.5;transition:border-color .15s,background .15s,transform .12s;
+}
+.opt:hover:not(:disabled){border-color:#c3ccd9;background:#fbfcfe;transform:translateY(-1px)}
+.opt:disabled{cursor:default}
+.opt .letter{
+  width:26px;height:26px;border-radius:8px;background:var(--bg-soft);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:800;color:var(--slate);flex:none;margin-top:1px;
+  transition:all .15s;
+}
+.opt.correct{border-color:var(--pass);background:var(--pass-bg)}
+.opt.correct .letter{background:var(--pass);border-color:var(--pass);color:#fff}
+.opt.wrong{border-color:var(--fail);background:var(--fail-bg)}
+.opt.wrong .letter{background:var(--fail);border-color:var(--fail);color:#fff}
+.opt.dim{opacity:.55}
+
+.feedback{
+  border-radius:12px;padding:18px 20px;margin-bottom:20px;
+  border:1px solid var(--line);background:var(--bg-soft);
+  display:none;
+}
+.feedback.show{display:block;animation:fade .25s ease}
+.feedback.correct{background:var(--pass-bg);border-color:var(--pass-line)}
+.feedback.wrong{background:var(--fail-bg);border-color:var(--fail-line)}
+.feedback .fb-title{
+  font-size:.92rem;font-weight:800;margin-bottom:7px;display:flex;align-items:center;gap:8px;
+}
+.feedback.correct .fb-title{color:var(--pass)}
+.feedback.wrong .fb-title{color:var(--fail)}
+.feedback .fb-title::before{
+  content:"";width:18px;height:18px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;
+}
+.feedback.correct .fb-title::before{background:var(--pass)}
+.feedback.wrong .fb-title::before{background:var(--fail)}
+.feedback p{font-size:.9rem;color:#334155;line-height:1.6}
+
+.quiz-actions{display:flex;justify-content:flex-end}
+
+/* ---------- RESULT ---------- */
+.result-hero{text-align:center;padding:36px 24px;border-radius:var(--radius);
+  border:1px solid var(--line);background:#fff;margin-bottom:22px}
+.score-ring{
+  width:130px;height:130px;border-radius:50%;margin:0 auto 20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:7px solid var(--line);
+}
+.score-ring.pass{border-color:var(--pass);background:var(--pass-bg)}
+.score-ring.fail{border-color:var(--fail);background:var(--fail-bg)}
+.score-ring .pct{font-size:2.3rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.score-ring.pass .pct{color:var(--pass)}
+.score-ring.fail .pct{color:var(--fail)}
+.score-ring .of{font-size:.72rem;font-weight:700;color:var(--slate);margin-top:3px;
+  letter-spacing:.06em;text-transform:uppercase}
+.result-hero h2{font-size:1.4rem;margin-bottom:8px}
+.result-hero .verdict{font-size:.95rem;color:var(--slate);max-width:46ch;margin:0 auto}
+
+.cat-breakdown{display:grid;gap:10px;margin-top:6px}
+.cat-row{display:flex;align-items:center;gap:14px;font-size:.88rem}
+.cat-row .name{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.cat-row .bar{width:110px;height:7px;background:var(--line);border-radius:999px;
+  overflow:hidden;flex:none}
+.cat-row .bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.cat-row .bar i.full{background:var(--pass)}
+.cat-row .bar i.none{background:var(--fail)}
+.cat-row .frac{font-weight:800;font-size:.82rem;color:var(--slate);width:44px;
+  text-align:right;flex:none}
+
+.review-list{list-style:none;display:grid;gap:12px;margin-top:6px}
+.review-list li{border:1px solid var(--fail-line);background:var(--fail-bg);
+  border-radius:11px;padding:15px 17px}
+.review-list .rq{font-size:.9rem;font-weight:700;margin-bottom:9px}
+.review-list .ra{font-size:.85rem;margin-bottom:5px}
+.review-list .ra .tag{
+  font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 7px;border-radius:5px;margin-right:7px;flex:none;
+}
+.review-list .ra.wrong .tag{background:#fff;color:var(--fail);border:1px solid var(--fail-line)}
+.review-list .ra.right .tag{background:#fff;color:var(--pass);border:1px solid var(--pass-line)}
+.review-list .rx{font-size:.83rem;color:#7f1d1d;margin-top:9px;padding-top:9px;
+  border-top:1px solid rgba(185,28,28,.15);line-height:1.55}
+.perfect{
+  border:1px solid var(--pass-line);background:var(--pass-bg);border-radius:11px;
+  padding:16px 18px;font-size:.9rem;color:#065f46;font-weight:600;
+}
+
+.section-label{
+  font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--slate);margin-bottom:14px;
+}
+hr.sep{border:0;border-top:1px solid var(--line);margin:26px 0}
+
+/* ---------- TOAST ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,130%);
+  background:var(--ink);color:#fff;padding:13px 22px;border-radius:11px;
+  font-size:.87rem;font-weight:600;z-index:100;box-shadow:0 12px 32px rgba(11,18,32,.32);
+  transition:transform .32s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;
+  display:flex;align-items:center;gap:9px;max-width:90vw;
+}
+.toast.show{transform:translate(-50%,0)}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:640px){
+  .info-grid{grid-template-columns:1fr 1fr}
+  .panel{padding:22px}
+  .hero-card{padding:28px 22px}
+  .score-ring{width:110px;height:110px}
+  .score-ring .pct{font-size:1.9rem}
+  .cat-row .bar{width:70px}
+  .quiz-actions .btn{width:100%}
+}
+
+/* ---------- PRINT (result record) ---------- */
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  html,body{background:#fff !important}
+  .no-print{display:none !important}
+  .topbar{display:none !important}
+  main{padding:0;margin:0;max-width:none}
+  .panel{border:0;padding:0}
+  .result-hero{border:1px solid #cbd5e1;page-break-inside:avoid}
+  .score-ring{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .review-list li,.cat-row{page-break-inside:avoid}
+  .review-list li{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="wrap">
+    <h1>Safety Induction Quiz</h1>
+    <a href="../projects.html" class="back">← Back to portfolio</a>
+  </div>
+</div>
+
+<main>
+
+  <!-- ================= START ================= -->
+  <section class="screen active" id="screen-start">
+
+    <div class="hero-card">
+      <p class="eyebrow">Site Safety Induction</p>
+      <h2>Twelve questions. Different every time.</h2>
+      <p>
+        This quiz draws from a bank of <span id="bankSize">24</span> questions and
+        never repeats the previous attempt. Options are shuffled too — so you can't
+        learn the answer by position.
+      </p>
+    </div>
+
+    <div class="panel">
+      <div class="info-grid">
+        <div class="info-card">
+          <p class="k">Questions</p>
+          <p class="v" id="infoCount">10</p>
+        </div>
+        <div class="info-card">
+          <p class="k">Pass mark</p>
+          <p class="v" id="infoPass">80%</p>
+        </div>
+        <div class="info-card">
+          <p class="k">Attempts</p>
+          <p class="v" id="infoAttempts">0</p>
+        </div>
+        <div class="info-card">
+          <p class="k">Best score</p>
+          <p class="v" id="infoBest">—</p>
+        </div>
+      </div>
+
+      <h3 style="font-size:.95rem;margin-bottom:12px">How it works</h3>
+      <ul class="how-list">
+        <li>Each question is drawn fresh — nothing from your last attempt reappears</li>
+        <li>Answer options are shuffled, so the correct answer moves around</li>
+        <li>You get instant feedback and an explanation after every question</li>
+        <li>Score <strong id="passNote">80%</strong> or more to pass the induction</li>
+      </ul>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="startBtn">Start quiz</button>
+        <button class="btn btn-outline" id="resetHistoryBtn">Clear attempt history</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-head">
+      <p class="q-counter">
+        Question <span class="now" id="qNow">1</span> of <span id="qTotal">10</span>
+      </p>
+      <p class="q-score">
+        <span class="ok" id="qCorrect">0</span> correct ·
+        <span class="no" id="qWrong">0</span> wrong
+      </p>
+    </div>
+
+    <div class="track"><div class="fill" id="quizFill"></div></div>
+
+    <div class="panel">
+      <span class="q-cat" id="qCategory">Category</span>
+      <p class="q-text" id="qText">Question</p>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="feedback" id="feedback">
+        <p class="fb-title" id="fbTitle">Correct</p>
+        <p id="fbText"></p>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-dark" id="nextBtn" disabled>Next question →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="screen" id="screen-result">
+    <div class="result-hero">
+      <div class="score-ring" id="scoreRing">
+        <span class="pct" id="resultPct">0%</span>
+        <span class="of" id="resultFrac">0 / 10</span>
+      </div>
+      <h2 id="resultTitle">Result</h2>
+      <p class="verdict" id="resultVerdict"></p>
+    </div>
+
+    <div class="panel" style="margin-bottom:22px">
+      <p class="section-label">Breakdown by category</p>
+      <div class="cat-breakdown" id="catBreakdown"></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:22px">
+      <p class="section-label">Questions you got wrong</p>
+      <div id="reviewContainer"></div>
+    </div>
+
+    <div class="btn-row no-print">
+      <button class="btn btn-primary" id="retakeBtn">Retake with new questions</button>
+      <button class="btn btn-outline" id="printBtn">Print result</button>
+      <button class="btn btn-outline" id="homeBtn">Back to start</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   SAFETY INDUCTION QUIZ
+   Randomised draw · no repeat from previous attempt · shuffled options
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. CONFIG
+   ------------------------------------------------------------ */
+const CONFIG = {
+  questionsPerAttempt: 12,
+  passPercent: 80
+};
+
+const STORAGE_KEY   = 'safety_quiz_progress_v1';
+const HISTORY_KEY   = 'safety_quiz_history_v1';
+
+/* ------------------------------------------------------------
+   2. QUESTION BANK
+   24 questions. Add more here and the no-repeat window grows.
+   `answer` is the INDEX of the correct option in `options`.
+   ------------------------------------------------------------ */
+const QUESTION_BANK = [
+  {
+    id: 'q01', category: 'PPE',
+    question: 'When must a safety helmet be worn on a construction site?',
+    options: [
+      'At all times while on site, except in designated safe areas',
+      'Only when working at height',
+      'Only when the supervisor is present',
+      'Only when overhead work is happening'
+    ],
+    answer: 0,
+    explanation: 'A helmet protects against falling objects, head strikes and knocks. Most sites require it everywhere except designated safe zones such as the site office.'
+  },
+  {
+    id: 'q02', category: 'PPE',
+    question: 'You notice the stitching on your fall protection harness is frayed. What should you do?',
+    options: [
+      'Stop using it immediately and report it to your supervisor',
+      'Use it but avoid high-risk areas',
+      'Tape over the frayed section',
+      'Continue using it until the next scheduled inspection'
+    ],
+    answer: 0,
+    explanation: 'Damaged fall protection must be removed from service immediately. Frayed stitching can fail under load and there is no safe field repair.'
+  },
+  {
+    id: 'q03', category: 'PPE',
+    question: 'When is eye protection required?',
+    options: [
+      'Whenever there is a risk of flying particles, dust, splashes or radiation',
+      'Only when using power tools',
+      'Only when welding',
+      'Only when the client requests it'
+    ],
+    answer: 0,
+    explanation: 'Grinding, cutting, drilling, chipping and chemical work all need eye protection. Safety glasses must fit properly and be in good condition.'
+  },
+  {
+    id: 'q04', category: 'PPE',
+    question: 'Your safety boots have worn, smooth soles. What should you do?',
+    options: [
+      'Replace them — worn soles cause slips',
+      'Keep wearing them until they fall apart',
+      'Wear them only on dry surfaces',
+      'Use them for light duties only'
+    ],
+    answer: 0,
+    explanation: 'Slips and trips are among the most common site injuries. Worn tread is a real hazard, especially on wet or oily surfaces.'
+  },
+  {
+    id: 'q05', category: 'Working at Height',
+    question: 'What is the correct approach to fall protection when working at height?',
+    options: [
+      'Use fall protection whenever a fall could cause injury, regardless of the exact height',
+      'Only above 3 metres',
+      'Only when working on scaffolding',
+      'Only when the client requires it'
+    ],
+    answer: 0,
+    explanation: 'Do not rely on a height number to decide. If a fall is possible and could injure you, protection is needed. Many sites use 1.8m as a trigger point, but the real test is whether a fall could hurt you.'
+  },
+  {
+    id: 'q06', category: 'Working at Height',
+    question: 'A scaffold has a red tag attached. What does this mean?',
+    options: [
+      'The scaffold is not safe to use — do not access it',
+      'The scaffold is safe for up to two workers',
+      'The tag has expired, use with caution',
+      'The scaffold is reserved for a specific trade'
+    ],
+    answer: 0,
+    explanation: 'Scaffold tagging systems vary, but red universally means do not use. Green means safe. Never remove or move a tag yourself — report it.'
+  },
+  {
+    id: 'q07', category: 'Working at Height',
+    question: 'What is the correct angle for a leaning ladder?',
+    options: [
+      'About 1 metre out for every 4 metres of height',
+      'As steep as possible so it does not slip',
+      '45 degrees in all cases',
+      'It does not matter as long as someone holds it'
+    ],
+    answer: 0,
+    explanation: 'The 4:1 rule puts the ladder at roughly 75 degrees. Too steep and it can tip backwards. Too shallow and the feet can slide out.'
+  },
+  {
+    id: 'q08', category: 'Electrical',
+    question: 'You find an extension lead with the outer insulation cut, exposing inner wires. What do you do?',
+    options: [
+      'Remove it from service, tag it as defective and report it',
+      'Wrap it in insulation tape and continue',
+      'Use it only for low-power tools',
+      'Leave it and mention it at the end of the shift'
+    ],
+    answer: 0,
+    explanation: 'Damaged leads are one of the most common causes of electrical injury on site. Tagging prevents someone else from picking it up and using it.'
+  },
+  {
+    id: 'q09', category: 'Electrical',
+    question: 'What is the purpose of lockout/tagout?',
+    options: [
+      'To prevent equipment from being energised while someone is working on it',
+      'To mark equipment that is due for servicing',
+      'To show which tools belong to which trade',
+      'To record who used a machine last'
+    ],
+    answer: 0,
+    explanation: 'LOTO isolates energy sources and locks them off so a machine cannot start while maintenance is happening. Only the person who applied the lock removes it.'
+  },
+  {
+    id: 'q10', category: 'Fire & Emergency',
+    question: 'What does the PASS technique describe?',
+    options: [
+      'How to use a fire extinguisher — Pull, Aim, Squeeze, Sweep',
+      'The order of evacuation — People, Assets, Systems, Structure',
+      'How to report a fire — Point, Alert, Secure, Standby',
+      'The order to check a fire exit — Path, Access, Signage, Safety'
+    ],
+    answer: 0,
+    explanation: 'Pull the pin, aim at the base of the fire, squeeze the handle, sweep side to side. Aiming at the flames rather than the base is the most common mistake.'
+  },
+  {
+    id: 'q11', category: 'Fire & Emergency',
+    question: 'You hear the site fire alarm. What is the first thing you should do?',
+    options: [
+      'Stop work and go to the assembly point by the nearest safe route',
+      'Finish the task you are on first',
+      'Collect your tools before leaving',
+      'Go and find the source of the fire'
+    ],
+    answer: 0,
+    explanation: 'Never investigate a fire alarm yourself. Stop work, leave by the nearest safe exit and report to the assembly point so you can be accounted for.'
+  },
+  {
+    id: 'q12', category: 'Fire & Emergency',
+    question: 'Where should you go when the evacuation alarm sounds?',
+    options: [
+      'The designated assembly point',
+      'The site entrance',
+      'Your vehicle',
+      'The nearest canteen or rest area'
+    ],
+    answer: 0,
+    explanation: 'Assembly points exist so everyone can be counted. Going anywhere else means someone may re-enter the site looking for you.'
+  },
+  {
+    id: 'q13', category: 'Housekeeping',
+    question: 'You see offcuts and packaging blocking a walkway. What should you do?',
+    options: [
+      'Clear it immediately if safe to do so, or report it if not',
+      'Step over it and carry on',
+      'Leave it — housekeeping is the cleaner\u2019s job',
+      'Report it at the end of the week'
+    ],
+    answer: 0,
+    explanation: 'Blocked walkways cause trips, and they also block escape routes in an emergency. Housekeeping is everyone\u2019s responsibility.'
+  },
+  {
+    id: 'q14', category: 'Hazard Management',
+    question: 'In the hierarchy of control, which is the most effective way to manage a hazard?',
+    options: [
+      'Eliminate the hazard entirely',
+      'Provide personal protective equipment',
+      'Put up warning signs',
+      'Train workers to be more careful'
+    ],
+    answer: 0,
+    explanation: 'Elimination removes the risk completely. PPE is the least effective because it relies on the worker and only reduces the hazard rather than removing it. Always work from the top of the hierarchy down.'
+  },
+  {
+    id: 'q15', category: 'Hazard Management',
+    question: 'A load falls from a crane but nobody is hurt. Should this be reported?',
+    options: [
+      'Yes — a near miss must be reported and investigated',
+      'No — nobody was injured, so there is nothing to report',
+      'Only if equipment was damaged',
+      'Only if someone saw it happen'
+    ],
+    answer: 0,
+    explanation: 'A near miss is a free warning. The same failure will injure someone next time. Near-miss reporting is one of the strongest indicators of a healthy safety culture.'
+  },
+  {
+    id: 'q16', category: 'Hazard Management',
+    question: 'You spot a hazard you cannot fix yourself. What is the correct action?',
+    options: [
+      'Report it to your supervisor and warn others in the area if there is immediate danger',
+      'Ignore it — it is not your responsibility',
+      'Fix it yourself even if it means working unsafely',
+      'Wait and see if someone else reports it'
+    ],
+    answer: 0,
+    explanation: 'Report it. If there is immediate danger, make the area safe first — barricade it, warn people, then report. Never put yourself at risk trying to fix something beyond your role.'
+  },
+  {
+    id: 'q17', category: 'Legal & Responsibility',
+    question: 'Who is responsible for safety on a construction site?',
+    options: [
+      'Everyone — employers, supervisors and every worker',
+      'The safety officer only',
+      'The site manager only',
+      'The main contractor only'
+    ],
+    answer: 0,
+    explanation: 'The employer carries the primary legal duty, but supervisors and workers share responsibility. "Safety is the safety officer\u2019s job" is a common and dangerous attitude.'
+  },
+  {
+    id: 'q18', category: 'Legal & Responsibility',
+    question: 'You are asked to carry out a task you believe is unsafe. What are your options?',
+    options: [
+      'You can refuse the task and raise your concern with your supervisor',
+      'You must do it because a supervisor instructed you',
+      'You should do it but work faster to reduce exposure',
+      'You should do it and report it afterwards'
+    ],
+    answer: 0,
+    explanation: 'Workers have the right to refuse work they reasonably believe is unsafe. Raise it with your supervisor first — most issues are resolved on the spot.'
+  },
+  {
+    id: 'q19', category: 'Manual Handling',
+    question: 'What is the correct way to lift a heavy object?',
+    options: [
+      'Bend your knees, keep your back straight and hold the load close to your body',
+      'Bend at the waist and lift quickly',
+      'Keep your legs straight and use your back',
+      'Hold the load away from your body for better balance'
+    ],
+    answer: 0,
+    explanation: 'Your legs are stronger than your back. Keeping the load close reduces strain on your spine. If it is too heavy, get help or use a trolley.'
+  },
+  {
+    id: 'q20', category: 'Chemical',
+    question: 'What is a Safety Data Sheet (SDS) for?',
+    options: [
+      'It tells you the hazards, safe handling and emergency measures for a chemical',
+      'It records who has used a chemical',
+      'It lists the price of the chemical',
+      'It is a delivery note for chemical shipments'
+    ],
+    answer: 0,
+    explanation: 'Every hazardous chemical on site must have an SDS available. Before using any chemical, read the SDS — it tells you what PPE to wear and what to do if something goes wrong.'
+  },
+  {
+    id: 'q21', category: 'Confined Space',
+    question: 'What must happen before entering a confined space?',
+    options: [
+      'A risk assessment, atmospheric testing, a permit and a standby person outside',
+      'Nothing special, as long as you are quick',
+      'Just tell a colleague you are going in',
+      'Only a hard hat and safety boots are needed'
+    ],
+    answer: 0,
+    explanation: 'Confined spaces kill because the atmosphere can become deadly without warning. Never enter without testing, a permit and someone watching from outside.'
+  },
+  {
+    id: 'q22', category: 'Site Traffic',
+    question: 'What is the main risk when working near moving plant and vehicles on site?',
+    options: [
+      'Being struck or crushed by the vehicle or its load',
+      'Noise from the engine',
+      'Dust thrown up by the wheels',
+      'Damage to your tools'
+    ],
+    answer: 0,
+    explanation: 'Site vehicle strikes are a leading cause of fatalities. Maintain eye contact with operators, stay out of blind spots and never walk behind a reversing vehicle.'
+  },
+  {
+    id: 'q23', category: 'Health',
+    question: 'What are the early signs of heat stress?',
+    options: [
+      'Headache, dizziness, nausea, cramps and excessive sweating',
+      'Feeling cold and shivering',
+      'Increased appetite',
+      'Blurred vision in one eye only'
+    ],
+    answer: 0,
+    explanation: 'Malaysia\u2019s climate makes heat stress a real risk. Early signs are easy to miss. Drink water regularly, take breaks in shade and keep an eye on your workmates.'
+  },
+  {
+    id: 'q24', category: 'Tools & Equipment',
+    question: 'The guard on an angle grinder is missing. What do you do?',
+    options: [
+      'Do not use it — remove it from service and report it',
+      'Use it carefully, keeping your hands away from the disc',
+      'Use it only for cutting wood',
+      'Use it and refit the guard afterwards'
+    ],
+    answer: 0,
+    explanation: 'Guards stop the disc and debris from reaching you. A grinder without a guard can cause severe injury in a fraction of a second. Never remove or bypass a guard.'
+  },
+    {
+    id: 'q25', category: 'PPE',
+    question: 'When should you NOT wear gloves?',
+    options: [
+      'When handling chemicals',
+      'When lifting boxes',
+      'When working near rotating machinery or moving parts',
+      'When using hand tools'
+    ],
+    answer: 2,
+    explanation: 'Gloves can be caught by rotating parts and pull your hand in. Near drills, lathes, grinders or any exposed rotating equipment, remove gloves or use gloves designed to tear away.'
+  },
+  {
+    id: 'q26', category: 'PPE',
+    question: 'When is a simple dust mask not enough protection?',
+    options: [
+      'When the mask feels uncomfortable',
+      'When the hazard is a vapour, gas, or lack of oxygen',
+      'When working outdoors',
+      'When the mask is more than a week old'
+    ],
+    answer: 1,
+    explanation: 'Dust masks only filter particles. Vapours, gases and oxygen-deficient atmospheres need a proper respirator with the correct cartridge — or supplied air. Using the wrong protection is worse than none, because it gives false confidence.'
+  },
+  {
+    id: 'q27', category: 'PPE',
+    question: 'When must high-visibility clothing be worn?',
+    options: [
+      'Only at night',
+      'Only on public roads',
+      'Whenever working near moving plant or vehicles',
+      'Only when the client is visiting'
+    ],
+    answer: 2,
+    explanation: 'Anywhere vehicles and pedestrians share space, hi-vis is essential. It should be clean and fastened — a dirty or open vest is much less visible, especially in low light or rain.'
+  },
+  {
+    id: 'q28', category: 'Working at Height',
+    question: 'What is a permit-to-work system for?',
+    options: [
+      'To record who is on site',
+      'To order materials',
+      'To schedule breaks',
+      'To formally authorise high-risk work after controls have been verified'
+    ],
+    answer: 3,
+    explanation: 'A permit-to-work is a formal check that hazards have been identified and controls are in place before high-risk work starts. It is not paperwork for its own sake — it is the last barrier before someone gets hurt.'
+  },
+  {
+    id: 'q29', category: 'Working at Height',
+    question: 'What is the rule about moving a mobile tower scaffold?',
+    options: [
+      'Never move it while someone is on it',
+      'Always move it with someone on top to guide it',
+      'Move it only in the morning',
+      'Move it only if it has wheels'
+    ],
+    answer: 0,
+    explanation: 'Mobile towers must be cleared of people, tools and materials before being moved. Moving one with someone on top is a leading cause of tower collapse and falls.'
+  },
+  {
+    id: 'q30', category: 'Electrical',
+    question: 'What should you do before working on electrical equipment?',
+    options: [
+      'Just switch it off at the wall',
+      'Isolate it, lock it off, test that it is dead, and prove your tester works',
+      'Tell a colleague and start work',
+      'Wear rubber gloves and proceed'
+    ],
+    answer: 1,
+    explanation: 'The live-dead-live test: prove the tester works on a known live source, test the circuit is dead, then prove the tester still works. Without the final step, you cannot trust that the circuit is actually isolated.'
+  },
+  {
+    id: 'q31', category: 'Electrical',
+    question: 'What is the basic rule about water and electricity?',
+    options: [
+      'Water cools electricity so it is safe',
+      'Only use equipment if it is raining lightly',
+      'Keep electrical equipment away from water and never use it with wet hands',
+      'Wear wellington boots and proceed'
+    ],
+    answer: 2,
+    explanation: 'Water dramatically reduces your body\u2019s resistance. Wet hands, wet ground or a wet cable turns a mild shock into a fatal one. Never use electrical equipment in wet conditions unless it is specifically rated for it.'
+  },
+  {
+    id: 'q32', category: 'Electrical',
+    question: 'You notice a cracked plug on a power tool. What should you do?',
+    options: [
+      'It is fine if it still works',
+      'Tape it and continue',
+      'Report it at the end of the month',
+      'Remove the equipment from service immediately and tag it'
+    ],
+    answer: 3,
+    explanation: 'A cracked plug can expose live conductors. Remove the tool from service and tag it so nobody else picks it up. Never repair electrical equipment unless you are qualified and authorised to do so.'
+  },
+  {
+    id: 'q33', category: 'Fire & Emergency',
+    question: 'Which fire extinguisher should be used on an electrical fire?',
+    options: [
+      'Water',
+      'CO2 or dry powder — never water',
+      'Foam',
+      'Any extinguisher will do'
+    ],
+    answer: 1,
+    explanation: 'Water conducts electricity and can electrocute the user. CO2 and dry powder are non-conductive. If possible, isolate the power first — then the fire may go out on its own.'
+  },
+  {
+    id: 'q34', category: 'Fire & Emergency',
+    question: 'What three things does a fire need to start and keep burning?',
+    options: [
+      'Fuel, oxygen and heat',
+      'Fuel, water and air',
+      'Wood, paper and cloth',
+      'Spark, fuel and wind'
+    ],
+    answer: 0,
+    explanation: 'This is the fire triangle. Remove any one of the three and the fire goes out. That is why isolating fuel, smothering oxygen or cooling with water all work.'
+  },
+  {
+    id: 'q35', category: 'Housekeeping',
+    question: 'Where should tools be stored at the end of a shift?',
+    options: [
+      'Wherever you finished using them',
+      'In their designated storage, not left on walkways or at height',
+      'On the floor next to the work area',
+      'On top of scaffolding'
+    ],
+    answer: 1,
+    explanation: 'Tools left at height can fall on someone below. Tools left on walkways cause trips. Tools left unsecured overnight can also be damaged or stolen. Put them away properly every time.'
+  },
+  {
+    id: 'q36', category: 'Housekeeping',
+    question: 'Why is poor housekeeping genuinely dangerous?',
+    options: [
+      'It only looks untidy',
+      'It slows the job slightly',
+      'It causes slips, trips and falls, and blocks escape routes in an emergency',
+      'It is only a problem for visitors'
+    ],
+    answer: 2,
+    explanation: 'Slips, trips and falls are among the most common site injuries. Blocked walkways also become blocked escape routes if there is a fire. Housekeeping is a safety control, not a tidiness preference.'
+  },
+  {
+    id: 'q37', category: 'Hazard Management',
+    question: 'What is a Job Safety Analysis (JSA)?',
+    options: [
+      'A type of safety helmet',
+      'A monthly safety report',
+      'A tool for measuring noise levels',
+      'Breaking a task into steps to identify hazards and controls for each step'
+    ],
+    answer: 3,
+    explanation: 'A JSA (also called a JHA) walks through a task step by step and asks "what could go wrong here, and what are we doing about it?" It is often done before a non-routine or high-risk job.'
+  },
+  {
+    id: 'q38', category: 'Hazard Management',
+    question: 'After controls are put in place for a hazard, what should happen next?',
+    options: [
+      'The hazard is closed forever',
+      'Their effectiveness should be monitored and reviewed',
+      'Nothing — the job is done',
+      'Only review if there is an incident'
+    ],
+    answer: 1,
+    explanation: 'Controls can fail, degrade or become ineffective as conditions change. Review is the "check" step — it is what separates a real safety system from a piece of paper filed and forgotten.'
+  },
+  {
+    id: 'q39', category: 'Legal & Responsibility',
+    question: 'Under Malaysian safety law, who holds the primary duty to ensure workplace safety?',
+    options: [
+      'The worker',
+      'The client',
+      'The employer',
+      'The equipment supplier'
+    ],
+    answer: 2,
+    explanation: 'The employer carries the primary legal duty under the Occupational Safety and Health Act 1994. But workers also have duties — to take reasonable care of themselves and others, and to cooperate with safety measures.'
+  },
+  {
+    id: 'q40', category: 'Legal & Responsibility',
+    question: 'You witness a serious incident. What should you do?',
+    options: [
+      'Take photos for social media',
+      'Clean up the area immediately',
+      'Wait for someone else to report it',
+      'Make the area safe, get help, preserve the scene and report it'
+    ],
+    answer: 3,
+    explanation: 'Preserving the scene matters because the cause must be investigated. Do not move anything unless it is necessary to prevent further harm. Get medical help first, then report.'
+  },
+  {
+    id: 'q41', category: 'Manual Handling',
+    question: 'When should you use a mechanical aid for lifting?',
+    options: [
+      'Whenever the load is too heavy or awkward to lift safely by hand',
+      'Only for loads over 500 kg',
+      'Never — manual lifting is always fine',
+      'Only when the supervisor is watching'
+    ],
+    answer: 0,
+    explanation: 'There is no fixed weight limit that works for everyone — it depends on the load, the posture, the distance and how often you do it. If in doubt, use a trolley, a hoist, or get help.'
+  },
+  {
+    id: 'q42', category: 'Manual Handling',
+    question: 'What is the main long-term injury risk from repeated manual handling?',
+    options: [
+      'Broken bones',
+      'Musculoskeletal disorders — back, shoulder and wrist injuries',
+      'Burns',
+      'Hearing loss'
+    ],
+    answer: 1,
+    explanation: 'MSDs develop gradually and are often permanent. They are the most common work-related injury in Malaysia and one of the most under-reported, because people ignore the early warning signs.'
+  },
+  {
+    id: 'q43', category: 'Chemical',
+    question: 'Where should chemicals be stored on site?',
+    options: [
+      'Anywhere convenient',
+      'Near the canteen so they are easy to find',
+      'In labelled, closed containers in a designated store with ventilation',
+      'In unlabelled bottles to save time'
+    ],
+    answer: 2,
+    explanation: 'Chemical stores need ventilation, bunding for spills, and clear labelling. Never decant chemicals into unlabelled containers — that is how people drink from the wrong bottle.'
+  },
+  {
+    id: 'q44', category: 'Chemical',
+    question: 'You get chemical splashed in your eye. What should you do first?',
+    options: [
+      'Rub your eye to clear it',
+      'Apply eye drops',
+      'Wait and see if it gets better',
+      'Flush with clean water for at least 15 minutes and get medical help'
+    ],
+    answer: 3,
+    explanation: 'Flush immediately and keep flushing. Fifteen minutes is the minimum — longer for strong acids or alkalis. Then get medical attention even if it feels better, because some chemicals cause delayed damage.'
+  },
+  {
+    id: 'q45', category: 'Confined Space',
+    question: 'What is a confined space?',
+    options: [
+      'An enclosed area with limited entry and exit, not designed for continuous occupancy',
+      'Any small room',
+      'A basement',
+      'A toilet cubicle'
+    ],
+    answer: 0,
+    explanation: 'The defining features are limited access, poor ventilation and the potential for hazardous atmospheres. Tanks, silos, sewers, pits and vessels all qualify. Size alone does not make a space confined.'
+  },
+  {
+    id: 'q46', category: 'Confined Space',
+    question: 'Why must a standby person remain outside a confined space?',
+    options: [
+      'To pass tools in and out',
+      'To monitor, communicate, and raise the alarm if something goes wrong',
+      'To keep the area tidy',
+      'To rotate with the workers on breaks'
+    ],
+    answer: 1,
+    explanation: 'Most confined space fatalities involve would-be rescuers who went in without protection. The standby person never enters — their job is to raise the alarm and start the rescue procedure from outside.'
+  },
+  {
+    id: 'q47', category: 'Site Traffic',
+    question: 'What is pedestrian segregation on a construction site?',
+    options: [
+      'A schedule for vehicle deliveries',
+      'A list of authorised drivers',
+      'Physical separation of walkways from vehicle routes',
+      'A parking layout plan'
+    ],
+    answer: 2,
+    explanation: 'Segregation means pedestrians and vehicles use separate routes, with barriers, gates and marked walkways. Where routes must cross, controls like mirrors, signs and crossing points are needed.'
+  },
+  {
+    id: 'q48', category: 'Site Traffic',
+    question: 'You need to walk past a reversing vehicle. What should you do?',
+    options: [
+      'Walk behind it quickly',
+      'Assume the driver can see you',
+      'Bang on the vehicle to let them know you are there',
+      'Make eye contact with the driver and stay well clear of the blind spot'
+    ],
+    answer: 3,
+    explanation: 'Large plant has significant blind spots, especially directly behind. If you cannot see the driver\u2019s mirrors, they cannot see you. Wait until the vehicle stops or the driver acknowledges you.'
+  },
+  {
+    id: 'q49', category: 'Health',
+    question: 'You start feeling dizzy and unwell while working. What should you do?',
+    options: [
+      'Stop work, tell your supervisor, and get first aid or medical help',
+      'Push through it — it will pass',
+      'Take medication from a colleague',
+      'Rest in the toilet for a few minutes'
+    ],
+    answer: 0,
+    explanation: 'Dizziness on site is dangerous on its own, and it can be an early sign of heat stress, dehydration or something more serious. Stop, report it, and let someone qualified assess you.'
+  },
+  {
+    id: 'q50', category: 'Health',
+    question: 'What is the best protection against heat stress?',
+    options: [
+      'Drinking coffee to stay alert',
+      'Regular water, shade breaks, and watching for early symptoms',
+      'Wearing more clothing to block the sun',
+      'Working through it without stopping'
+    ],
+    answer: 1,
+    explanation: 'Malaysia\u2019s climate makes heat stress a real risk, especially for workers in PPE. Drink water before you feel thirsty, take breaks in shade, and keep an eye on your workmates — heat stress affects judgement before it affects the body.'
+  }
+];
+
+/* ------------------------------------------------------------
+   3. STATE
+   ------------------------------------------------------------ */
+let currentQuiz   = [];   // prepared questions for this attempt
+let currentIndex  = 0;
+let score         = 0;
+let answered      = false;
+let attemptLog    = [];   // { question, chosenIndex, wasCorrect }
+
+/* ------------------------------------------------------------
+   4. HELPERS
+   ------------------------------------------------------------ */
+const $ = sel => document.querySelector(sel);
+
+function esc(str){
+  return String(str ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+/* Fisher-Yates — unbiased shuffle */
+function shuffle(arr){
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let toastTimer;
+function showToast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ------------------------------------------------------------
+   5. HISTORY — this is what stops repetition
+   ------------------------------------------------------------ */
+function loadHistory(){
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    const data = raw ? JSON.parse(raw) : [];
+    return Array.isArray(data) ? data : [];
+  } catch (err){
+    return [];
+  }
+}
+
+function saveHistory(ids){
+  try {
+    // Keep only the most recent attempt's worth of IDs
+    const trimmed = ids.slice(-CONFIG.questionsPerAttempt);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+  } catch (err){ /* storage unavailable */ }
+}
+
+/* ------------------------------------------------------------
+   6. PROGRESS STATS
+   ------------------------------------------------------------ */
+function loadProgress(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { attempts: 0, best: null };
+    const data = JSON.parse(raw);
+    return {
+      attempts: data.attempts || 0,
+      best: typeof data.best === 'number' ? data.best : null
+    };
+  } catch (err){
+    return { attempts: 0, best: null };
+  }
+}
+
+function saveProgress(progress){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch (err){ /* storage unavailable */ }
+}
+
+function renderStartStats(){
+  const p = loadProgress();
+  $('#infoAttempts').textContent = p.attempts;
+  $('#infoBest').textContent = p.best === null ? '—' : p.best + '%';
+  $('#infoCount').textContent = CONFIG.questionsPerAttempt;
+  $('#infoPass').textContent = CONFIG.passPercent + '%';
+  $('#passNote').textContent = CONFIG.passPercent + '%';
+  $('#bankSize').textContent = QUESTION_BANK.length;
+}
+
+/* ------------------------------------------------------------
+   7. BUILD THE QUIZ
+   Three layers of anti-repetition:
+     a) exclude questions used in the previous attempt
+     b) shuffle the pool before drawing
+     c) shuffle the options within each drawn question
+   ------------------------------------------------------------ */
+function prepareQuestion(q){
+  // Track the correct answer by its TEXT, not its index,
+  // so shuffling options cannot break the answer key.
+  const correctText = q.options[q.answer];
+  const shuffledOptions = shuffle(q.options);
+
+  return {
+    id: q.id,
+    category: q.category,
+    question: q.question,
+    options: shuffledOptions,
+    answerIndex: shuffledOptions.indexOf(correctText),
+    explanation: q.explanation
+  };
+}
+
+function buildQuiz(){
+  const count = Math.min(CONFIG.questionsPerAttempt, QUESTION_BANK.length);
+  const history = loadHistory();
+
+  // (a) prefer questions not used last time
+  const fresh = QUESTION_BANK.filter(q => !history.includes(q.id));
+  const used  = QUESTION_BANK.filter(q =>  history.includes(q.id));
+
+  let pool = shuffle(fresh);
+
+  // Not enough fresh questions? top up from the older ones.
+  if (pool.length < count){
+    pool = pool.concat(shuffle(used));
+  }
+
+  const drawn = pool.slice(0, count);
+
+  // (b) + (c)
+  currentQuiz = drawn.map(prepareQuestion);
+
+  // Remember what we used so the next attempt avoids it
+  saveHistory(currentQuiz.map(q => q.id));
+}
+
+/* ------------------------------------------------------------
+   8. QUIZ FLOW
+   ------------------------------------------------------------ */
+function startQuiz(){
+  buildQuiz();
+  currentIndex = 0;
+  score = 0;
+  attemptLog = [];
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+
+  const q = currentQuiz[currentIndex];
+  const total = currentQuiz.length;
+
+  // Header + progress
+  $('#qNow').textContent = currentIndex + 1;
+  $('#qTotal').textContent = total;
+  $('#qCorrect').textContent = score;
+  $('#qWrong').textContent = attemptLog.filter(a => !a.wasCorrect).length;
+
+  const pct = Math.round((currentIndex / total) * 100);
+  $('#quizFill').style.width = pct + '%';
+
+  // Question
+  $('#qCategory').textContent = q.category;
+  $('#qText').textContent = q.question;
+
+  // Options
+  const letters = ['A','B','C','D','E','F'];
+  $('#optionsList').innerHTML = q.options.map((opt, i) => `
+    <button class="opt" data-index="${i}">
+      <span class="letter">${letters[i]}</span>
+      <span>${esc(opt)}</span>
+    </button>
+  `).join('');
+
+  // Reset feedback + next button
+  const fb = $('#feedback');
+  fb.className = 'feedback';
+  $('#fbTitle').textContent = '';
+  $('#fbText').textContent = '';
+
+  const nextBtn = $('#nextBtn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = currentIndex === total - 1
+    ? 'See results →'
+    : 'Next question →';
+}
+
+$('#optionsList').addEventListener('click', e => {
+  const btn = e.target.closest('.opt');
+  if (!btn || answered) return;
+
+  answered = true;
+
+  const q = currentQuiz[currentIndex];
+  const chosen = parseInt(btn.dataset.index, 10);
+  const isCorrect = chosen === q.answerIndex;
+
+  if (isCorrect) score++;
+
+  attemptLog.push({
+    question: q,
+    chosenIndex: chosen,
+    wasCorrect: isCorrect
+  });
+
+  // Mark every option
+  document.querySelectorAll('#optionsList .opt').forEach(el => {
+    const idx = parseInt(el.dataset.index, 10);
+    el.disabled = true;
+
+    if (idx === q.answerIndex){
+      el.classList.add('correct');
+    } else if (idx === chosen && !isCorrect){
+      el.classList.add('wrong');
+    } else {
+      el.classList.add('dim');
+    }
+  });
+
+  // Feedback panel
+  const fb = $('#feedback');
+  fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+  $('#fbTitle').textContent = isCorrect ? 'Correct' : 'Not quite';
+  $('#fbText').textContent = q.explanation;
+
+  // Live counters
+  $('#qCorrect').textContent = score;
+  $('#qWrong').textContent = attemptLog.filter(a => !a.wasCorrect).length;
+
+  $('#nextBtn').disabled = false;
+  $('#nextBtn').focus({ preventScroll: true });
+});
+
+$('#nextBtn').addEventListener('click', () => {
+  if (!answered) return;
+
+  if (currentIndex < currentQuiz.length - 1){
+    currentIndex++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+/* ------------------------------------------------------------
+   9. RESULTS
+   ------------------------------------------------------------ */
+function showResults(){
+  const total = currentQuiz.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = pct >= CONFIG.passPercent;
+
+  // Save progress
+  const progress = loadProgress();
+  progress.attempts += 1;
+  if (progress.best === null || pct > progress.best) progress.best = pct;
+  saveProgress(progress);
+
+  // Score ring
+  const ring = $('#scoreRing');
+  ring.className = 'score-ring ' + (passed ? 'pass' : 'fail');
+  $('#resultPct').textContent = pct + '%';
+  $('#resultFrac').textContent = `${score} / ${total}`;
+
+  // Verdict
+  $('#resultTitle').textContent = passed
+    ? 'Induction passed'
+    : 'Not passed this time';
+
+  $('#resultVerdict').textContent = passed
+    ? `You scored ${score} out of ${total}, meeting the ${CONFIG.passPercent}% pass mark. Review any questions below before you start on site.`
+    : `You scored ${score} out of ${total}, below the ${CONFIG.passPercent}% pass mark. Read the explanations below, then retake — you will get a different set of questions.`;
+
+  // Category breakdown
+  const byCategory = {};
+  attemptLog.forEach(a => {
+    const cat = a.question.category;
+    if (!byCategory[cat]) byCategory[cat] = { correct: 0, total: 0 };
+    byCategory[cat].total++;
+    if (a.wasCorrect) byCategory[cat].correct++;
+  });
+
+  const catEl = $('#catBreakdown');
+  const catNames = Object.keys(byCategory).sort();
+
+  catEl.innerHTML = catNames.map(cat => {
+    const c = byCategory[cat];
+    const pctCat = Math.round((c.correct / c.total) * 100);
+    const barClass = pctCat === 100 ? 'full' : (pctCat === 0 ? 'none' : '');
+    return `
+      <div class="cat-row">
+        <span class="name">${esc(cat)}</span>
+        <span class="bar"><i class="${barClass}" style="width:${pctCat}%"></i></span>
+        <span class="frac">${c.correct}/${c.total}</span>
+      </div>
+    `;
+  }).join('');
+
+  // Review of wrong answers
+  const wrong = attemptLog.filter(a => !a.wasCorrect);
+  const reviewEl = $('#reviewContainer');
+
+  if (!wrong.length){
+    reviewEl.innerHTML = `
+      <p class="perfect">
+        Perfect score — every question answered correctly. Nothing to review.
+      </p>
+    `;
+  } else {
+    reviewEl.innerHTML = `
+      <ul class="review-list">
+        ${wrong.map(a => {
+          const q = a.question;
+          const chosenText = q.options[a.chosenIndex];
+          const correctText = q.options[q.answerIndex];
+          return `
+            <li>
+              <p class="rq">${esc(q.question)}</p>
+              <p class="ra wrong"><span class="tag">You chose</span>${esc(chosenText)}</p>
+              <p class="ra right"><span class="tag">Correct</span>${esc(correctText)}</p>
+              <p class="rx">${esc(q.explanation)}</p>
+            </li>
+          `;
+        }).join('')}
+      </ul>
+    `;
+  }
+
+  showScreen('result');
+  renderStartStats();
+}
+
+/* ------------------------------------------------------------
+   10. BUTTONS
+   ------------------------------------------------------------ */
+$('#startBtn').addEventListener('click', startQuiz);
+$('#retakeBtn').addEventListener('click', startQuiz);
+
+$('#homeBtn').addEventListener('click', () => {
+  renderStartStats();
+  showScreen('start');
+});
+
+$('#printBtn').addEventListener('click', () => window.print());
+
+$('#resetHistoryBtn').addEventListener('click', () => {
+  if (!confirm('Clear attempt history and best score? Questions may repeat after this.')) return;
+  localStorage.removeItem(HISTORY_KEY);
+  localStorage.removeItem(STORAGE_KEY);
+  renderStartStats();
+  showToast('History cleared — all questions are back in the pool.');
+});
+
+/* ------------------------------------------------------------
+   11. INIT
+   ------------------------------------------------------------ */
+renderStartStats();
+</script>
+</body>
+</html>
